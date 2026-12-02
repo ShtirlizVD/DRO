@@ -28,6 +28,10 @@ public class SettingsActivity extends AppCompatActivity {
 
     private SharedPreferences prefs;
 
+    // Пока спиннеры инициализируются программно (loadSettings), их слушатели
+    // срабатывают при первом layout — это НЕ выбор пользователя, prefs не трогаем.
+    private boolean spinnerInitialized = false;
+
     private Spinner spinnerResolutionX, spinnerResolutionZ;
     private CheckBox cbInvertX, cbInvertZ;
     private Switch switchSound;
@@ -105,6 +109,7 @@ public class SettingsActivity extends AppCompatActivity {
         spinnerResolutionX.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(android.widget.AdapterView<?> parent, android.view.View view, int position, long id) {
+                if (!spinnerInitialized) return;
                 double[] values = {0.001, 0.005, 0.01, 0.5};
                 prefs.edit().putFloat("resolution_x", (float) values[position]).apply();
             }
@@ -116,6 +121,7 @@ public class SettingsActivity extends AppCompatActivity {
         spinnerResolutionZ.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(android.widget.AdapterView<?> parent, android.view.View view, int position, long id) {
+                if (!spinnerInitialized) return;
                 double[] values = {0.001, 0.005, 0.01, 0.5};
                 prefs.edit().putFloat("resolution_z", (float) values[position]).apply();
             }
@@ -225,6 +231,10 @@ public class SettingsActivity extends AppCompatActivity {
         String deviceAddr = prefs.getString("last_device", "");
         String deviceName = prefs.getString("last_device_name", "");
         updateDeviceDisplay(deviceName, deviceAddr);
+
+        // Слушатели спиннеров срабатывают один раз при первом layout после setSelection —
+        // включаем сохранение только ПОСЛЕ этого (post() выполняется после первого layout).
+        spinnerResolutionX.post(() -> spinnerResolutionZ.post(() -> spinnerInitialized = true));
     }
 
     private void updateDeviceDisplay(String name, String address) {
@@ -238,10 +248,16 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     private int getResolutionIndex(float value) {
-        if (value <= 0.001) return 0;
-        if (value <= 0.005) return 1;
-        if (value <= 0.01) return 2;
-        return 3; // 0.5
+        // ВАЖНО: сравнивать как float, а не с double-литералами!
+        // (float) 0.001, прочитанный из prefs как double, равен 0.0010000000474...,
+        // т.е. ЧУТЬ БОЛЬШЕ литерала 0.001. Поэтому старая проверка value <= 0.001
+        // НЕ срабатывала для 1 мкм, метод возвращал индекс "5 мкм", спиннер
+        // вставал на 5 мкм и его слушатель затирал сохранённое значение.
+        // Здесь границы — середины между соседними разрешениями, float-безопасно.
+        if (value < 0.003f) return 0;    // 1 мкм
+        if (value < 0.0075f) return 1;  // 5 мкм
+        if (value < 0.25f) return 2;    // 10 мкм
+        return 3;                        // 0.5 мм
     }
 
     private void enableFullscreenMode() {
