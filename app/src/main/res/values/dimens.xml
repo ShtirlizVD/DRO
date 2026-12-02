@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Угломер: боковое меню.
+         Размеры подобраны так, чтобы меню влезало по высоте на любом экране.
+         По умолчанию компактные значения (телефоны в альбомной ориентации,
+         низкие экраны); на экранах повыше переопределяются в
+         values-h520dp / values-h580dp / values-h640dp / values-h700dp /
+         values-h740dp (высота экрана в dp в текущей ориентации).
+         Если экран всё равно ниже содержимого — меню прокручивается
+         (ScrollView), кнопка «Закрыть» всегда видна внизу.
+         Ширина панели: 190dp на телефонах, 220dp на планшетах (values-sw480dp). -->
+    <dimen name="angle_panel_width">190dp</dimen>
+
+    <dimen name="angle_pos_text_size">20sp</dimen>
+    <dimen name="angle_value_text_size">32sp</dimen>
+    <dimen name="angle_label_text_size">12sp</dimen>
+    <dimen name="angle_start_header_text_size">14sp</dimen>
+    <dimen name="angle_start_value_text_size">12sp</dimen>
+    <dimen name="angle_btn_text_size">13sp</dimen>
+    <dimen name="angle_close_text_size">17sp</dimen>
+    <dimen name="angle_btn_height">34dp</dimen>
+    <dimen name="angle_close_height">36dp</dimen>
+    <dimen name="angle_block_margin">4dp</dimen>
+</resources>

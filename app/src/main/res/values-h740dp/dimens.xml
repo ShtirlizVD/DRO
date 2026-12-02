@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Высокие экраны 740dp+ (например, 9.7" 1024x768 ~768dp): исходные крупные размеры -->
+    <dimen name="angle_pos_text_size">35sp</dimen>
+    <dimen name="angle_value_text_size">61sp</dimen>
+    <dimen name="angle_label_text_size">18sp</dimen>
+    <dimen name="angle_start_header_text_size">20sp</dimen>
+    <dimen name="angle_start_value_text_size">18sp</dimen>
+    <dimen name="angle_btn_text_size">16sp</dimen>
+    <dimen name="angle_close_text_size">20sp</dimen>
+    <dimen name="angle_btn_height">48dp</dimen>
+    <dimen name="angle_close_height">48dp</dimen>
+    <dimen name="angle_block_margin">6dp</dimen>
+</resources>

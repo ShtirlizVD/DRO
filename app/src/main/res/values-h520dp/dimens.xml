@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Экраны высотой 520-559dp (например, 10.1" 1280x800 с заявленным hdpi) -->
+    <dimen name="angle_pos_text_size">21sp</dimen>
+    <dimen name="angle_value_text_size">34sp</dimen>
+    <dimen name="angle_label_text_size">13sp</dimen>
+    <dimen name="angle_start_header_text_size">15sp</dimen>
+    <dimen name="angle_start_value_text_size">13sp</dimen>
+    <dimen name="angle_btn_text_size">13sp</dimen>
+    <dimen name="angle_close_text_size">17sp</dimen>
+    <dimen name="angle_btn_height">36dp</dimen>
+    <dimen name="angle_close_height">38dp</dimen>
+    <dimen name="angle_block_margin">4dp</dimen>
+</resources>

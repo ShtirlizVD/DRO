@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Экраны высотой 640-699dp -->
+    <dimen name="angle_pos_text_size">28sp</dimen>
+    <dimen name="angle_value_text_size">46sp</dimen>
+    <dimen name="angle_label_text_size">16sp</dimen>
+    <dimen name="angle_start_header_text_size">18sp</dimen>
+    <dimen name="angle_start_value_text_size">16sp</dimen>
+    <dimen name="angle_btn_text_size">16sp</dimen>
+    <dimen name="angle_close_text_size">19sp</dimen>
+    <dimen name="angle_btn_height">44dp</dimen>
+    <dimen name="angle_close_height">46dp</dimen>
+    <dimen name="angle_block_margin">6dp</dimen>
+</resources>
