@@ -21,4 +21,8 @@
     <dimen name="angle_btn_height">34dp</dimen>
     <dimen name="angle_close_height">36dp</dimen>
     <dimen name="angle_block_margin">4dp</dimen>
+
+    <!-- Потолок для автомасштаба меню Угломера: текст меню не крупнее
+         исходного дизайна (большие цифры 61sp на высоких экранах) -->
+    <dimen name="angle_value_text_max">61sp</dimen>
 </resources>

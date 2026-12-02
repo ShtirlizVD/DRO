@@ -9,10 +9,14 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.TypedValue;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.view.ViewTreeObserver;
 import android.widget.Button;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -73,6 +77,7 @@ public class AngleActivity extends AppCompatActivity {
         setupListeners();
         setupPositionUpdater();
         loadHypotenuseColor();
+        setupMenuAutoScale();
     }
 
     private void applyColors() {
@@ -116,6 +121,54 @@ public class AngleActivity extends AppCompatActivity {
         
         btnSetStart = findViewById(R.id.btn_set_start);
         angleView = findViewById(R.id.angle_view);
+    }
+
+    /**
+     * Автомасштаб меню Угломера по высоте экрана.
+     * Если после layout содержимое меню ниже экрана и снизу остаётся пустое
+     * место — пропорционально увеличиваем весь текст меню, чтобы меню
+     * заполняло высоту (несколькими проходами, т.к. отступы и кнопки
+     * фиксированы и не растут). Потолок — исходный крупный дизайн (61sp),
+     * поэтому на больших экранах вид не меняется. Кнопки (фиксированная
+     * высота) не масштабируются. Работает на любом устройстве.
+     */
+    private void setupMenuAutoScale() {
+        final ScrollView scroll = findViewById(R.id.scroll_menu);
+        final View content = findViewById(R.id.menu_content);
+        final float maxValuePx = getResources().getDimension(R.dimen.angle_value_text_max);
+
+        content.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
+            private int passes = 0;
+
+            @Override
+            public void onGlobalLayout() {
+                if (passes >= 4) return;
+                int viewport = scroll.getHeight();
+                int contentH = content.getHeight();
+                if (viewport <= 0 || contentH <= 0) return;
+
+                float ratio = viewport / (float) contentH;
+                float cap = maxValuePx / tvAngleZ.getTextSize(); // не крупнее 61sp
+                if (ratio <= 1.02f || cap <= 1.02f) return; // уже заполняет / достигнут максимум
+
+                passes++;
+                scaleMenuText(content, Math.min(ratio, cap));
+            }
+        });
+    }
+
+    /** Рекурсивно увеличить текст меню (кроме кнопок) в scale раз */
+    private void scaleMenuText(View root, float scale) {
+        if (root instanceof Button) return; // кнопки фиксированной высоты — не трогаем
+        if (root instanceof TextView) {
+            TextView tv = (TextView) root;
+            tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, tv.getTextSize() * scale);
+        } else if (root instanceof ViewGroup) {
+            ViewGroup vg = (ViewGroup) root;
+            for (int i = 0; i < vg.getChildCount(); i++) {
+                scaleMenuText(vg.getChildAt(i), scale);
+            }
+        }
     }
 
     private void setupListeners() {
