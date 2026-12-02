@@ -32,6 +32,10 @@ public class SettingsActivity extends AppCompatActivity {
     // срабатывают при первом layout — это НЕ выбор пользователя, prefs не трогаем.
     private boolean spinnerInitialized = false;
 
+    // Разрешения энкодера в мм; порядок СТРОГО совпадает со списком R.array.resolutions:
+    // «1 мкм», «5 мкм», «10 мкм», «0.5 мкм» (0.0005 мм)
+    private static final float[] RESOLUTIONS_MM = {0.001f, 0.005f, 0.01f, 0.0005f};
+
     private Spinner spinnerResolutionX, spinnerResolutionZ;
     private CheckBox cbInvertX, cbInvertZ;
     private Switch switchSound;
@@ -110,8 +114,7 @@ public class SettingsActivity extends AppCompatActivity {
             @Override
             public void onItemSelected(android.widget.AdapterView<?> parent, android.view.View view, int position, long id) {
                 if (!spinnerInitialized) return;
-                double[] values = {0.001, 0.005, 0.01, 0.5};
-                prefs.edit().putFloat("resolution_x", (float) values[position]).apply();
+                prefs.edit().putFloat("resolution_x", RESOLUTIONS_MM[position]).apply();
             }
 
             @Override
@@ -122,8 +125,7 @@ public class SettingsActivity extends AppCompatActivity {
             @Override
             public void onItemSelected(android.widget.AdapterView<?> parent, android.view.View view, int position, long id) {
                 if (!spinnerInitialized) return;
-                double[] values = {0.001, 0.005, 0.01, 0.5};
-                prefs.edit().putFloat("resolution_z", (float) values[position]).apply();
+                prefs.edit().putFloat("resolution_z", RESOLUTIONS_MM[position]).apply();
             }
 
             @Override
@@ -248,16 +250,25 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     private int getResolutionIndex(float value) {
-        // ВАЖНО: сравнивать как float, а не с double-литералами!
+        // ВАЖНО: сравнение float с double-литералами — ловушка:
         // (float) 0.001, прочитанный из prefs как double, равен 0.0010000000474...,
-        // т.е. ЧУТЬ БОЛЬШЕ литерала 0.001. Поэтому старая проверка value <= 0.001
-        // НЕ срабатывала для 1 мкм, метод возвращал индекс "5 мкм", спиннер
-        // вставал на 5 мкм и его слушатель затирал сохранённое значение.
-        // Здесь границы — середины между соседними разрешениями, float-безопасно.
-        if (value < 0.003f) return 0;    // 1 мкм
-        if (value < 0.0075f) return 1;  // 5 мкм
-        if (value < 0.25f) return 2;    // 10 мкм
-        return 3;                        // 0.5 мм
+        // т.е. ЧУТЬ БОЛЬШЕ литерала 0.001, поэтому старая проверка value <= 0.001
+        // НЕ срабатывала для 1 мкм и метод возвращал индекс "5 мкм", а слушатель
+        // спиннера затирал сохранённое значение.
+        // Кроме того, список теперь НЕ отсортирован по величине (последний пункт
+        // 0.5 мкм меньше остальных), поэтому диапазоны не годятся — ищем точное
+        // совпадение с одной из сохраняемых констант; нестандартное/старое значение
+        // (например, 0.5 из прежнего варианта "0.5 мм") показываем ближайшим из списка.
+        for (int i = 0; i < RESOLUTIONS_MM.length; i++) {
+            if (Math.abs(value - RESOLUTIONS_MM[i]) < 1e-6f) return i;
+        }
+        int best = 0;
+        float bestDiff = Float.MAX_VALUE;
+        for (int i = 0; i < RESOLUTIONS_MM.length; i++) {
+            float d = Math.abs(value - RESOLUTIONS_MM[i]);
+            if (d < bestDiff) { bestDiff = d; best = i; }
+        }
+        return best;
     }
 
     private void enableFullscreenMode() {
