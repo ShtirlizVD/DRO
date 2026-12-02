@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Планшеты: панель пошире, как и было (220dp) -->
-    <dimen name="angle_panel_width">220dp</dimen>
+    <!-- Планшеты (наименьшая сторона 480-719dp, например Kenshi H11 10.1"
+         1280x800 hdpi = 853x533dp): панель шире и координаты крупнее.
+         Размер координат держим здесь, а не в h-бакетах: цифры ограничены
+     шириной панели, которая не зависит от высоты и системных панелей. -->
+    <dimen name="angle_panel_width">250dp</dimen>
+    <dimen name="angle_pos_text_size">46sp</dimen>
+    <dimen name="angle_pos_letter_text_size">16sp</dimen>
+    <!-- Потолок: «-999.999» жирным влезает в 250dp минус паддинги и буква -->
+    <dimen name="angle_pos_text_max">50sp</dimen>
 </resources>

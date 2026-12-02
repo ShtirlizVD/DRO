@@ -128,14 +128,16 @@ public class AngleActivity extends AppCompatActivity {
      * Если после layout содержимое меню ниже экрана и снизу остаётся пустое
      * место — пропорционально увеличиваем весь текст меню, чтобы меню
      * заполняло высоту (несколькими проходами, т.к. отступы и кнопки
-     * фиксированы и не растут). Потолок — исходный крупный дизайн (61sp),
-     * поэтому на больших экранах вид не меняется. Кнопки (фиксированная
-     * высота) не масштабируются. Работает на любом устройстве.
+     * фиксированы и не растут). Потолки: большие цифры не крупнее
+     * angle_value_text_max (исходный крупный дизайн), а координаты X/Z —
+     * не крупнее angle_pos_text_max, чтобы число не вылезло за ширину
+     * панели. Кнопки (фиксированная высота) не масштабируются.
      */
     private void setupMenuAutoScale() {
         final ScrollView scroll = findViewById(R.id.scroll_menu);
         final View content = findViewById(R.id.menu_content);
         final float maxValuePx = getResources().getDimension(R.dimen.angle_value_text_max);
+        final float maxPosPx = getResources().getDimension(R.dimen.angle_pos_text_max);
 
         content.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
             private int passes = 0;
@@ -148,7 +150,9 @@ public class AngleActivity extends AppCompatActivity {
                 if (viewport <= 0 || contentH <= 0) return;
 
                 float ratio = viewport / (float) contentH;
-                float cap = maxValuePx / tvAngleZ.getTextSize(); // не крупнее 61sp
+                float cap = Math.min(
+                        maxValuePx / tvAngleZ.getTextSize(),  // большие цифры не крупнее max
+                        maxPosPx / tvCurrentX.getTextSize()); // координаты не шире панели
                 if (ratio <= 1.02f || cap <= 1.02f) return; // уже заполняет / достигнут максимум
 
                 passes++;

@@ -1,28 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Угломер: боковое меню.
-         Размеры подобраны так, чтобы меню влезало по высоте на любом экране.
-         По умолчанию компактные значения (телефоны в альбомной ориентации,
-         низкие экраны); на экранах повыше переопределяются в
-         values-h520dp / values-h580dp / values-h640dp / values-h700dp /
-         values-h740dp (высота экрана в dp в текущей ориентации).
-         Если экран всё равно ниже содержимого — меню прокручивается
-         (ScrollView), кнопка «Закрыть» всегда видна внизу.
-         Ширина панели: 190dp на телефонах, 220dp на планшетах (values-sw480dp). -->
+         Приоритет — крупные координаты X/Z сверху, остальное ужато.
+         Что где лежит:
+         - Ширина панели, размер координат X/Z и их потолок — в бакетах
+           по ширине экрана (values-sw480dp / values-sw720dp): ширина
+           не зависит от ориентации и системных панелей, а координаты
+           ограничены именно шириной панели.
+         - Размеры вторичных блоков (углы, конусы, точка старта) — в бакетах
+           по высоте (values-h480dp ... values-h740dp).
+         Если экран ниже содержимого — меню прокручивается (ScrollView),
+         кнопка «Закрыть» всегда видна. Если выше — текст пропорционально
+         увеличивается (автомасштаб в AngleActivity) до потолков
+         angle_pos_text_max / angle_value_text_max. -->
     <dimen name="angle_panel_width">190dp</dimen>
 
-    <dimen name="angle_pos_text_size">20sp</dimen>
-    <dimen name="angle_value_text_size">32sp</dimen>
-    <dimen name="angle_label_text_size">12sp</dimen>
-    <dimen name="angle_start_header_text_size">14sp</dimen>
-    <dimen name="angle_start_value_text_size">12sp</dimen>
-    <dimen name="angle_btn_text_size">13sp</dimen>
-    <dimen name="angle_close_text_size">17sp</dimen>
-    <dimen name="angle_btn_height">34dp</dimen>
-    <dimen name="angle_close_height">36dp</dimen>
-    <dimen name="angle_block_margin">4dp</dimen>
+    <!-- Координаты X/Z (приоритет): маленькая цветная буква + крупные цифры -->
+    <dimen name="angle_pos_text_size">32sp</dimen>
+    <dimen name="angle_pos_letter_text_size">12sp</dimen>
+    <!-- Потолок автомасштаба координат: не шире панели (худший случай
+         «-999.999» жирным на панели 190dp) -->
+    <dimen name="angle_pos_text_max">36sp</dimen>
 
-    <!-- Потолок для автомасштаба меню Угломера: текст меню не крупнее
-         исходного дизайна (большие цифры 61sp на высоких экранах) -->
+    <!-- Вторичные блоки (ужаты в пользу координат) -->
+    <dimen name="angle_value_text_size">20sp</dimen>
+    <dimen name="angle_label_text_size">10sp</dimen>
+    <dimen name="angle_start_header_text_size">11sp</dimen>
+    <dimen name="angle_start_value_text_size">10sp</dimen>
+    <dimen name="angle_btn_text_size">11sp</dimen>
+    <dimen name="angle_close_text_size">15sp</dimen>
+    <dimen name="angle_btn_height">28dp</dimen>
+    <dimen name="angle_close_height">32dp</dimen>
+    <dimen name="angle_block_margin">2dp</dimen>
+
+    <!-- Потолок автомасштаба для больших цифр вторичных блоков -->
     <dimen name="angle_value_text_max">61sp</dimen>
 </resources>

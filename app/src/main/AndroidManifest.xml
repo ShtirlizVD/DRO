@@ -54,6 +54,8 @@
             android:name=".AngleActivity"
             android:exported="false"
             android:label="@string/angle_measurement"
+            android:screenOrientation="landscape"
+            android:keepScreenOn="true"
             android:theme="@style/Theme.DRO" />
 
         <activity
