@@ -15,7 +15,6 @@ import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -42,13 +41,9 @@ public class ThreadDetailActivity extends AppCompatActivity {
 
     private static final long LIVE_UPDATE_MS = 200; // период опроса живых координат
 
-    private LinearLayout headerRow;
     private StrokeTextView tvHeaderName;
     private StrokeTextView tvHeaderPasses;
     private StrokeTextView tvHeaderDepth;
-    private TextView tvToggleExternal;
-    private TextView tvToggleSeparator;
-    private TextView tvToggleInternal;
     private TextView tvStartDiameterLabel;
     private StrokeTextView tvStartDiameter;
     private StrokeTextView tvFinalDiameter;
@@ -57,6 +52,8 @@ public class ThreadDetailActivity extends AppCompatActivity {
     private TextView tvProgressPercent;
     private ProgressBar progressBar;
     private ListView passesList;
+    private Button btnExternal;
+    private Button btnInternal;
     private Button btnReset;
     private Button btnClose;
 
@@ -98,13 +95,11 @@ public class ThreadDetailActivity extends AppCompatActivity {
     }
 
     private void initViews() {
-        headerRow = findViewById(R.id.header_row);
         tvHeaderName = findViewById(R.id.tv_header_name);
         tvHeaderPasses = findViewById(R.id.tv_header_passes);
         tvHeaderDepth = findViewById(R.id.tv_header_depth);
-        tvToggleExternal = findViewById(R.id.tv_toggle_external);
-        tvToggleSeparator = findViewById(R.id.tv_toggle_separator);
-        tvToggleInternal = findViewById(R.id.tv_toggle_internal);
+        btnExternal = findViewById(R.id.btn_external);
+        btnInternal = findViewById(R.id.btn_internal);
         tvStartDiameterLabel = findViewById(R.id.tv_start_diameter_label);
         tvStartDiameter = findViewById(R.id.tv_start_diameter);
         tvFinalDiameter = findViewById(R.id.tv_final_diameter);
@@ -186,11 +181,9 @@ public class ThreadDetailActivity extends AppCompatActivity {
         progressBar.setProgress(progress);
         tvProgressPercent.setText(String.format(Locale.US, "%d%%", progress));
 
-        // Подсветка активного слова в переключателе типа резьбы
-        tvToggleExternal.setTextColor(getResources().getColor(threadType == ThreadDatabase.ThreadType.EXTERNAL
-                ? R.color.text_bright : R.color.text_dim));
-        tvToggleInternal.setTextColor(getResources().getColor(threadType == ThreadDatabase.ThreadType.INTERNAL
-                ? R.color.text_bright : R.color.text_dim));
+        // Update type buttons
+        btnExternal.setSelected(threadType == ThreadDatabase.ThreadType.EXTERNAL);
+        btnInternal.setSelected(threadType == ThreadDatabase.ThreadType.INTERNAL);
 
         // Update list
         adapter = new PassAdapter(calculation);
@@ -201,7 +194,7 @@ public class ThreadDetailActivity extends AppCompatActivity {
     }
 
     private void setupListeners() {
-        tvToggleExternal.setOnClickListener(v -> {
+        btnExternal.setOnClickListener(v -> {
             if (threadType != ThreadDatabase.ThreadType.EXTERNAL) {
                 threadType = ThreadDatabase.ThreadType.EXTERNAL;
                 clearProgress();
@@ -209,7 +202,7 @@ public class ThreadDetailActivity extends AppCompatActivity {
             }
         });
 
-        tvToggleInternal.setOnClickListener(v -> {
+        btnInternal.setOnClickListener(v -> {
             if (threadType != ThreadDatabase.ThreadType.INTERNAL) {
                 threadType = ThreadDatabase.ThreadType.INTERNAL;
                 clearProgress();
@@ -283,32 +276,30 @@ public class ThreadDetailActivity extends AppCompatActivity {
     }
 
     /**
-     * Заголовок: базовые размеры заданы под широкий экран; на узком
-     * пропорционально уменьшаем все сегменты, чтобы строка не обрезалась.
+     * Заголовок: сегменты центрированы в колонках, базовые размеры заданы
+     * под широкий экран; на узком пропорционально уменьшаем текст,
+     * чтобы он не обрезался.
      */
     private void fitHeader() {
-        int avail = headerRow.getWidth() - headerRow.getPaddingLeft() - headerRow.getPaddingRight();
-        if (avail <= 0) return;
+        TextView[] views = {tvHeaderName, tvHeaderPasses, tvHeaderDepth};
+        View[] columns = {findViewById(R.id.header_col_name),
+                findViewById(R.id.header_col_passes), findViewById(R.id.header_col_depth)};
+        float[] baseSp = {40f, 26f, 26f};
+        if (columns[0].getWidth() <= 0) return;
 
-        TextView[] views = {tvHeaderName, tvHeaderPasses, tvHeaderDepth,
-                tvToggleSeparator, tvToggleExternal, tvToggleInternal};
-        float[] baseSp = {52f, 34f, 34f, 30f, 30f, 30f};
         for (int i = 0; i < views.length; i++) {
             views[i].setTextSize(TypedValue.COMPLEX_UNIT_SP, baseSp[i]);
         }
 
-        float needed = 0f;
-        for (TextView v : views) {
-            CharSequence t = v.getText();
-            needed += v.getPaint().measureText(t == null ? "" : t.toString());
-        }
-        // Промежутки между сегментами и внутренние отступы слов переключателя
-        float density = getResources().getDisplayMetrics().density;
-        float fixed = (16f * 2 + 10f * 4 + 8f) * density;
-
-        float k = Math.min(1f, (avail - fixed) / Math.max(needed, 1f));
+        float k = 1f;
         for (int i = 0; i < views.length; i++) {
-            views[i].setTextSize(TypedValue.COMPLEX_UNIT_SP, baseSp[i] * k);
+            CharSequence t = views[i].getText();
+            float w = views[i].getPaint().measureText(t == null ? "" : t.toString());
+            float avail = columns[i].getWidth() - 4;
+            k = Math.min(k, avail / Math.max(w, 1f));
+        }
+        for (int i = 0; i < views.length; i++) {
+            views[i].setTextSize(TypedValue.COMPLEX_UNIT_SP, baseSp[i] * Math.min(k, 1f));
         }
     }
 
@@ -324,7 +315,7 @@ public class ThreadDetailActivity extends AppCompatActivity {
         StrokeTextView[] values = {tvStartDiameter, tvFinalDiameter,
                 tvCurrentDiameter, tvZCoordinate};
         for (StrokeTextView v : values) {
-            v.setTextSize(TypedValue.COMPLEX_UNIT_SP, 36f);
+            v.setTextSize(TypedValue.COMPLEX_UNIT_SP, 40f);
         }
         float max = 1f;
         for (StrokeTextView v : values) {
@@ -336,7 +327,7 @@ public class ThreadDetailActivity extends AppCompatActivity {
         max = Math.max(max, tvZCoordinate.getPaint().measureText("-888.888"));
         float k = Math.min(1f, avail / max);
         for (StrokeTextView v : values) {
-            v.setTextSize(TypedValue.COMPLEX_UNIT_SP, 36f * k);
+            v.setTextSize(TypedValue.COMPLEX_UNIT_SP, 40f * k);
         }
     }
 
