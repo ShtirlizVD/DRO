@@ -31,7 +31,7 @@
                 android:padding="8dp">
 
                 <LinearLayout
-                    android:layout_width="70dp"
+                    android:layout_width="60dp"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:gravity="center">
@@ -41,7 +41,8 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/coord_x"
-                        android:textSize="40sp"
+                        android:textSize="50sp"
+                        android:includeFontPadding="false"
                         android:textStyle="bold"
                         android:textColor="@color/coord_x" />
 
@@ -60,7 +61,7 @@
                     android:layout_weight="1"
                     android:textColor="@color/coord_x"
                     android:text="000.000"
-                    android:textSize="110sp"
+                    android:textSize="116sp"
                     android:textStyle="bold"
                     android:gravity="end"
                     android:paddingEnd="@dimen/edge_padding"
@@ -98,10 +99,10 @@
 
                 <TextView
                     android:id="@+id/label_d"
-                    android:layout_width="70dp"
+                    android:layout_width="60dp"
                     android:layout_height="wrap_content"
                     android:text="@string/coord_d"
-                    android:textSize="40sp"
+                    android:textSize="60sp"
                     android:textStyle="bold"
                     android:textColor="@color/coord_d"
                     android:gravity="center" />
@@ -113,7 +114,7 @@
                     android:layout_weight="1"
                     android:textColor="@color/coord_d"
                     android:text="000.000"
-                    android:textSize="110sp"
+                    android:textSize="116sp"
                     android:textStyle="bold"
                     android:gravity="end"
                     android:paddingEnd="@dimen/edge_padding"
@@ -150,7 +151,7 @@
                 android:layout_marginTop="6dp">
 
                 <LinearLayout
-                    android:layout_width="70dp"
+                    android:layout_width="60dp"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:gravity="center">
@@ -160,7 +161,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/coord_z"
-                        android:textSize="40sp"
+                        android:textSize="60sp"
                         android:textStyle="bold"
                         android:textColor="@color/coord_z" />
                 </LinearLayout>
@@ -172,7 +173,7 @@
                     android:layout_weight="1"
                     android:textColor="@color/coord_z"
                     android:text="000.000"
-                    android:textSize="110sp"
+                    android:textSize="116sp"
                     android:textStyle="bold"
                     android:gravity="end"
                     android:paddingEnd="@dimen/edge_padding"
@@ -210,10 +211,10 @@
 
                 <TextView
                     android:id="@+id/label_l"
-                    android:layout_width="70dp"
+                    android:layout_width="60dp"
                     android:layout_height="wrap_content"
                     android:text="@string/coord_l"
-                    android:textSize="40sp"
+                    android:textSize="60sp"
                     android:textStyle="bold"
                     android:textColor="@color/coord_l"
                     android:gravity="center" />
@@ -225,7 +226,7 @@
                     android:layout_weight="1"
                     android:textColor="@color/coord_l"
                     android:text="000.000"
-                    android:textSize="110sp"
+                    android:textSize="116sp"
                     android:textStyle="bold"
                     android:gravity="end"
                     android:paddingEnd="@dimen/edge_padding"
