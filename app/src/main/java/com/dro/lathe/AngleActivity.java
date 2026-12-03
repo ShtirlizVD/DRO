@@ -142,6 +142,9 @@ public class AngleActivity extends AppCompatActivity {
         final float maxValPx = getResources().getDimension(R.dimen.angle_value_text_max);
         final int minGapPx = (int) TypedValue.applyDimension(
                 TypedValue.COMPLEX_UNIT_DIP, 6, getResources().getDisplayMetrics());
+        // запас для потолка этапа 2: чтобы цифры не вылезли за ширину панели
+        final int widthGuardPx = (int) TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, 8, getResources().getDisplayMetrics());
 
         content.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
             private boolean done = false;
@@ -165,12 +168,17 @@ public class AngleActivity extends AppCompatActivity {
                     if (scale <= 1.02f) break;
                     scaleMenuText(content, scale, null);
                 }
-                // Этап 2: только вторичные блоки — до потолка больших цифр
-                for (int i = 0; i < 8; i++) {
+                // Этап 2: только вторичные блоки — до потолка больших цифр.
+                // Потолок не выше ширины панели: «60.00°» / «1:5729» (≈3em)
+                // не должны вылезать за края, даже если angle_value_text_max
+                // задан очень большим.
+                float maxValCapPx = Math.min(maxValPx,
+                        (scroll.getWidth() - widthGuardPx) / 3.1f);
+                for (int i = 0; i < 12; i++) {
                     content.measure(wSpec, hSpec);
                     float ratio = viewport / (float) content.getMeasuredHeight();
                     if (ratio <= 1.02f) break;
-                    float cap = maxValPx / tvAngleZ.getTextSize();
+                    float cap = maxValCapPx / tvAngleZ.getTextSize();
                     float scale = Math.min(ratio, cap);
                     if (scale <= 1.02f) break;
                     scaleMenuText(content, scale, posBlock);
