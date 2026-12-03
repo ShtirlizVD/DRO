@@ -44,75 +44,20 @@
             android:layout_marginStart="4dp" />
     </LinearLayout>
 
-    <!-- Header -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:padding="8dp"
-        android:layout_marginTop="6dp">
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Резьба"
-            android:textColor="@color/text_dim"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="80dp"
-            android:layout_height="wrap_content"
-            android:text="Диам."
-            android:textColor="@color/text_dim"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:gravity="center" />
-
-        <TextView
-            android:layout_width="70dp"
-            android:layout_height="wrap_content"
-            android:text="Шаг"
-            android:textColor="@color/text_dim"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:gravity="center" />
-
-        <TextView
-            android:layout_width="70dp"
-            android:layout_height="wrap_content"
-            android:text="Глубина"
-            android:textColor="@color/text_dim"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:gravity="center" />
-
-        <TextView
-            android:layout_width="50dp"
-            android:layout_height="wrap_content"
-            android:text="Прох."
-            android:textColor="@color/text_dim"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:gravity="center" />
-    </LinearLayout>
-
-    <!-- List -->
-    <ListView
-        android:id="@+id/thread_list"
+    <!-- Список резьб: страницы категорий, пролистываются влево/вправо;
+         внутри страницы - вертикальный список карточек-колонок -->
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/view_pager"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:background="@color/bg_darker"
-        android:divider="@color/button_border"
-        android:dividerHeight="1dp" />
+        android:layout_marginTop="6dp" />
 
     <!-- Hint -->
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Нажмите на резьбу для просмотра проходов"
+        android:text="Пролистывайте влево/вправо - смена типа резьбы, нажмите на резьбу - проходы"
         android:textColor="@color/text_dim"
         android:textSize="11sp"
         android:gravity="center"

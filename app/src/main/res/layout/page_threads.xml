@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Страница списка резьб одной категории (страница ViewPager2):
+     вертикальный список карточек -->
+<ListView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/page_list"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:divider="@null"
+    android:dividerHeight="0dp"
+    android:scrollbars="none" />

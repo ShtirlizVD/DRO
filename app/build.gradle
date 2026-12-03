@@ -35,4 +35,6 @@ dependencies {
     implementation 'androidx.preference:preference:1.2.1'
     implementation 'com.github.yukuku:ambilwarna:2.0.1'
     implementation 'androidx.cardview:cardview:1.0.0'
+    // Страницы списка резьб со свайпом влево/вправо
+    implementation 'androidx.viewpager2:viewpager2:1.0.0'
 }

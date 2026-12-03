@@ -5,34 +5,39 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
-import android.view.ViewGroup;
-import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
-import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.viewpager2.widget.ViewPager2;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Locale;
 
 /**
  * Помощник резьбы - главный экран
- * Показывает список резьб с возможностью перехода к детальному расчёту проходов
+ * Резьбы одной категории - вертикальный список карточек: обозначение
+ * сверху, параметры подписанными колонками ниже. Категории
+ * переключаются вкладками или пролистыванием страницы влево/вправо.
  */
 public class ThreadHelperActivity extends AppCompatActivity {
 
-    private ListView threadList;
+    // Порядок страниц: метрическая, дюймовая, трубная
+    private static final ThreadDatabase.ThreadCategory[] CATEGORIES = {
+            ThreadDatabase.ThreadCategory.METRIC,
+            ThreadDatabase.ThreadCategory.INCH,
+            ThreadDatabase.ThreadCategory.PIPE
+    };
+
+    private ViewPager2 viewPager;
     private Button btnMetric;
     private Button btnInch;
     private Button btnPipe;
-
-    private ThreadDatabase.ThreadCategory currentCategory = ThreadDatabase.ThreadCategory.METRIC;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -44,59 +49,42 @@ public class ThreadHelperActivity extends AppCompatActivity {
 
         initViews();
         setupListeners();
-        updateTabs(); // подсветить активную вкладку при старте (Метрич. по умолчанию)
-        updateList();
     }
 
     private void initViews() {
-        threadList = findViewById(R.id.thread_list);
+        viewPager = findViewById(R.id.view_pager);
         btnMetric = findViewById(R.id.tab_metric);
         btnInch = findViewById(R.id.tab_inch);
         btnPipe = findViewById(R.id.tab_pipe);
 
         findViewById(R.id.btn_close).setOnClickListener(v -> finish());
+
+        // Все три страницы живут: прокрутка списков не сбрасывается
+        // при возврате на соседнюю категорию
+        viewPager.setOffscreenPageLimit(CATEGORIES.length - 1);
+        viewPager.setAdapter(new CategoryPagerAdapter());
+        // Свайп меняет страницу - подсвечиваем соответствующую вкладку
+        viewPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
+            @Override
+            public void onPageSelected(int position) {
+                updateTabs();
+            }
+        });
+        updateTabs(); // подсветить активную вкладку при старте (Метрич. по умолчанию)
     }
 
     private void setupListeners() {
-        // Category tabs
-        btnMetric.setOnClickListener(v -> {
-            currentCategory = ThreadDatabase.ThreadCategory.METRIC;
-            updateTabs();
-            updateList();
-        });
-
-        btnInch.setOnClickListener(v -> {
-            currentCategory = ThreadDatabase.ThreadCategory.INCH;
-            updateTabs();
-            updateList();
-        });
-
-        btnPipe.setOnClickListener(v -> {
-            currentCategory = ThreadDatabase.ThreadCategory.PIPE;
-            updateTabs();
-            updateList();
-        });
-
-        // Тип резьбы (наружная/внутренняя) выбирается в самом экране резьбы —
-        // здесь он на список не влиял, селектор убран.
-
-        // Click on thread item - open detail
-        threadList.setOnItemClickListener((parent, view, position, id) -> {
-            ThreadDatabase.ThreadInfo thread = (ThreadDatabase.ThreadInfo) parent.getItemAtPosition(position);
-            openThreadDetail(thread);
-        });
+        // Вкладки переключают страницу, свайп влево/вправо - тоже
+        btnMetric.setOnClickListener(v -> viewPager.setCurrentItem(0, true));
+        btnInch.setOnClickListener(v -> viewPager.setCurrentItem(1, true));
+        btnPipe.setOnClickListener(v -> viewPager.setCurrentItem(2, true));
     }
 
     private void updateTabs() {
-        btnMetric.setSelected(currentCategory == ThreadDatabase.ThreadCategory.METRIC);
-        btnInch.setSelected(currentCategory == ThreadDatabase.ThreadCategory.INCH);
-        btnPipe.setSelected(currentCategory == ThreadDatabase.ThreadCategory.PIPE);
-    }
-
-    private void updateList() {
-        ThreadDatabase.ThreadInfo[] threads = ThreadDatabase.getThreads(currentCategory);
-        ThreadAdapter adapter = new ThreadAdapter(threads);
-        threadList.setAdapter(adapter);
+        int position = viewPager.getCurrentItem();
+        btnMetric.setSelected(position == 0);
+        btnInch.setSelected(position == 1);
+        btnPipe.setSelected(position == 2);
     }
 
     private void openThreadDetail(ThreadDatabase.ThreadInfo thread) {
@@ -107,7 +95,53 @@ public class ThreadHelperActivity extends AppCompatActivity {
     }
 
     /**
-     * Адаптер для списка резьб
+     * Страница-категория: вертикальный список резьб
+     */
+    private class PageHolder extends RecyclerView.ViewHolder {
+        private final ListView list;
+
+        PageHolder(View itemView) {
+            super(itemView);
+            list = itemView.findViewById(R.id.page_list);
+        }
+
+        void bind(ThreadDatabase.ThreadCategory category) {
+            ThreadDatabase.ThreadInfo[] threads = ThreadDatabase.getThreads(category);
+            list.setAdapter(new ThreadAdapter(threads));
+            // Нажатие на резьбу - переход к расчёту проходов
+            list.setOnItemClickListener((parent, view, position, id) -> {
+                ThreadDatabase.ThreadInfo thread =
+                        (ThreadDatabase.ThreadInfo) parent.getItemAtPosition(position);
+                openThreadDetail(thread);
+            });
+        }
+    }
+
+    /**
+     * Страницы категорий для пролистывания влево/вправо
+     */
+    private class CategoryPagerAdapter extends RecyclerView.Adapter<PageHolder> {
+
+        @Override
+        public PageHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+            View page = LayoutInflater.from(parent.getContext())
+                    .inflate(R.layout.page_threads, parent, false);
+            return new PageHolder(page);
+        }
+
+        @Override
+        public void onBindViewHolder(PageHolder holder, int position) {
+            holder.bind(CATEGORIES[position]);
+        }
+
+        @Override
+        public int getItemCount() {
+            return CATEGORIES.length;
+        }
+    }
+
+    /**
+     * Адаптер карточек резьб одной категории
      */
     private class ThreadAdapter extends ArrayAdapter<ThreadDatabase.ThreadInfo> {
 
@@ -125,30 +159,18 @@ public class ThreadHelperActivity extends AppCompatActivity {
             ThreadDatabase.ThreadInfo t = getItem(position);
 
             TextView tvName = convertView.findViewById(R.id.tv_thread_name);
+            TextView tvDiameter = convertView.findViewById(R.id.tv_thread_diameter);
             TextView tvPitch = convertView.findViewById(R.id.tv_thread_pitch);
             TextView tvDepth = convertView.findViewById(R.id.tv_thread_depth);
             TextView tvPasses = convertView.findViewById(R.id.tv_thread_passes);
 
+            // Обозначение дюймовой резьбы уже содержит число ниток
+            // («1/2"-13 UNC»), поэтому в колонке шага достаточно мм
             tvName.setText(t.name);
-
-            // Format pitch
-            if (t.category == ThreadDatabase.ThreadCategory.INCH) {
-                tvPitch.setText(String.format(Locale.US, "%.3f мм\n(%d TPI)", t.pitch, (int)t.threadsPerInch));
-            } else {
-                tvPitch.setText(String.format(Locale.US, "%.3f мм", t.pitch));
-            }
-
-            tvDepth.setText(String.format(Locale.US, "%.3f мм", t.threadDepth));
-
-            // Calculate number of passes
-            int passes = calculatePassesCount(t.pitch);
-            tvPasses.setText(String.valueOf(passes));
-
-            // Show diameter info
-            TextView tvDiameter = convertView.findViewById(R.id.tv_thread_diameter);
-            if (tvDiameter != null) {
-                tvDiameter.setText(String.format(Locale.US, "%.1f", t.majorDiameter));
-            }
+            tvDiameter.setText(String.format(Locale.US, "%.1f", t.majorDiameter));
+            tvPitch.setText(String.format(Locale.US, "%.3f", t.pitch));
+            tvDepth.setText(String.format(Locale.US, "%.3f", t.threadDepth));
+            tvPasses.setText(String.valueOf(calculatePassesCount(t.pitch)));
 
             return convertView;
         }
