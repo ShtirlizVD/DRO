@@ -5,8 +5,8 @@
          Размер координат держим здесь, а не в h-бакетах: цифры ограничены
      шириной панели, которая не зависит от высоты и системных панелей. -->
     <dimen name="angle_panel_width">250dp</dimen>
-    <dimen name="angle_pos_text_size">46sp</dimen>
-    <dimen name="angle_pos_letter_text_size">16sp</dimen>
+    <dimen name="angle_pos_text_size">42sp</dimen>
+    <dimen name="angle_pos_letter_text_size">32sp</dimen>
     <!-- Потолок: «-999.999» жирным влезает в 250dp минус паддинги и буква -->
-    <dimen name="angle_pos_text_max">50sp</dimen>
+    <dimen name="angle_pos_text_max">47sp</dimen>
 </resources>

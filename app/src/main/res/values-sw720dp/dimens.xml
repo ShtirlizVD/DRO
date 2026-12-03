@@ -4,8 +4,8 @@
          Plane 9.7 3G 1024x768 mdpi = 1024x768dp): панель ещё шире,
          координаты X/Z самые крупные (они ограничены шириной панели). -->
     <dimen name="angle_panel_width">320dp</dimen>
-    <dimen name="angle_pos_text_size">56sp</dimen>
-    <dimen name="angle_pos_letter_text_size">18sp</dimen>
+    <dimen name="angle_pos_text_size">52sp</dimen>
+    <dimen name="angle_pos_letter_text_size">36sp</dimen>
     <!-- Потолок: «-999.999» жирным не шире 320dp-8dp-буква -->
-    <dimen name="angle_pos_text_max">64sp</dimen>
+    <dimen name="angle_pos_text_max">60sp</dimen>
 </resources>

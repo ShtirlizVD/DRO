@@ -10,23 +10,26 @@
          - Размеры вторичных блоков (углы, конусы, точка старта) — в бакетах
            по высоте (values-h480dp ... values-h740dp).
          Если экран ниже содержимого — меню прокручивается (ScrollView),
-         кнопка «Закрыть» всегда видна. Если выше — текст пропорционально
-         увеличивается (автомасштаб в AngleActivity) до потолков
-         angle_pos_text_max / angle_value_text_max. -->
+         кнопка «Закрыть» всегда видна. Если выше — автомасштаб в
+         AngleActivity в два этапа: сперва растёт всё до потолка
+         координат, затем только вторичные блоки до потолка
+         angle_value_text_max. Остаток распределяется между блоками,
+         чтобы не было пустоты над кнопкой «Закрыть». -->
     <dimen name="angle_panel_width">190dp</dimen>
 
-    <!-- Координаты X/Z (приоритет): маленькая цветная буква + крупные цифры -->
-    <dimen name="angle_pos_text_size">32sp</dimen>
-    <dimen name="angle_pos_letter_text_size">12sp</dimen>
+    <!-- Координаты X/Z (приоритет): цветная буква X/Z заметная,
+         цифры чуть компактнее, чтобы оставить высоту вторичным блокам -->
+    <dimen name="angle_pos_text_size">30sp</dimen>
+    <dimen name="angle_pos_letter_text_size">24sp</dimen>
     <!-- Потолок автомасштаба координат: не шире панели (худший случай
          «-999.999» жирным на панели 190dp) -->
-    <dimen name="angle_pos_text_max">36sp</dimen>
+    <dimen name="angle_pos_text_max">34sp</dimen>
 
-    <!-- Вторичные блоки (ужаты в пользу координат) -->
-    <dimen name="angle_value_text_size">20sp</dimen>
-    <dimen name="angle_label_text_size">10sp</dimen>
-    <dimen name="angle_start_header_text_size">11sp</dimen>
-    <dimen name="angle_start_value_text_size">10sp</dimen>
+    <!-- Вторичные блоки (углы и точка старта покрупнее) -->
+    <dimen name="angle_value_text_size">24sp</dimen>
+    <dimen name="angle_label_text_size">11sp</dimen>
+    <dimen name="angle_start_header_text_size">13sp</dimen>
+    <dimen name="angle_start_value_text_size">14sp</dimen>
     <dimen name="angle_btn_text_size">11sp</dimen>
     <dimen name="angle_close_text_size">15sp</dimen>
     <dimen name="angle_btn_height">28dp</dimen>

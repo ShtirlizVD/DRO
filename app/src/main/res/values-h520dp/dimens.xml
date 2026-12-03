@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Экраны высотой 520-559dp (например, Kenshi H11 1280x800 hdpi = 533dp).
-         Координаты X/Z — из values-sw480dp (46sp, потолок 50sp);
-         здесь только вторичные блоки, ужатые в пользу координат. -->
-    <dimen name="angle_value_text_size">33sp</dimen>
-    <dimen name="angle_label_text_size">13sp</dimen>
-    <dimen name="angle_start_header_text_size">14sp</dimen>
-    <dimen name="angle_start_value_text_size">12sp</dimen>
+         Координаты X/Z — из values-sw480dp (42sp, потолок 47sp);
+         здесь только вторичные блоки. -->
+    <dimen name="angle_value_text_size">35sp</dimen>
+    <dimen name="angle_label_text_size">14sp</dimen>
+    <dimen name="angle_start_header_text_size">16sp</dimen>
+    <dimen name="angle_start_value_text_size">15sp</dimen>
     <dimen name="angle_btn_text_size">13sp</dimen>
     <dimen name="angle_close_text_size">17sp</dimen>
     <dimen name="angle_btn_height">34dp</dimen>
