@@ -26,7 +26,7 @@
     <dimen name="angle_pos_text_max">34sp</dimen>
 
     <!-- Вторичные блоки (углы и точка старта покрупнее) -->
-    <dimen name="angle_value_text_size">24sp</dimen>
+    <dimen name="angle_value_text_size">26sp</dimen>
     <dimen name="angle_label_text_size">11sp</dimen>
     <dimen name="angle_start_header_text_size">13sp</dimen>
     <dimen name="angle_start_value_text_size">14sp</dimen>

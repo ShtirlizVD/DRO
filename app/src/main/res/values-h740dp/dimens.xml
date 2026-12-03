@@ -3,7 +3,7 @@
     <!-- Высокие экраны 740dp+ (например, Digma Plane 9.7 3G 1024x768 mdpi
          = 768dp). Координаты X/Z — из values-sw720dp (панель 320dp);
          здесь только вторичные блоки. -->
-    <dimen name="angle_value_text_size">54sp</dimen>
+    <dimen name="angle_value_text_size">58sp</dimen>
     <dimen name="angle_label_text_size">20sp</dimen>
     <dimen name="angle_start_header_text_size">22sp</dimen>
     <dimen name="angle_start_value_text_size">21sp</dimen>

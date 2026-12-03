@@ -2,7 +2,7 @@
 <resources>
     <!-- Экраны высотой 480-519dp (небольшие 4:3 планшеты). Координаты X/Z —
          из values-sw480dp (42sp, потолок 47sp); здесь только вторичные блоки. -->
-    <dimen name="angle_value_text_size">30sp</dimen>
+    <dimen name="angle_value_text_size">33sp</dimen>
     <dimen name="angle_label_text_size">13sp</dimen>
     <dimen name="angle_start_header_text_size">15sp</dimen>
     <dimen name="angle_start_value_text_size">14sp</dimen>
