@@ -41,6 +41,18 @@ public class DROData {
         this.resolutionZ = 0.005;
     }
 
+    // Экземпляр с живыми показаниями: MainActivity регистрирует здесь свой DROData,
+    // и другие экраны (помощник резьбы) читают текущие координаты D и Z
+    private static DROData active;
+
+    public static DROData getActive() {
+        return active;
+    }
+
+    public static void setActive(DROData data) {
+        active = data;
+    }
+
     // Absolute coordinates - (raw - absOffset) * resolution
     // Can be zeroed by setting absOffsetRaw to current raw value
     public double getAbsoluteX() {

@@ -5,6 +5,8 @@ import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.WindowInsets;
@@ -13,6 +15,7 @@ import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -37,20 +40,35 @@ public class ThreadDetailActivity extends AppCompatActivity {
     private ThreadPassCalculator.CalculationResult calculation;
     private boolean[] completedPasses;
 
-    private TextView tvThreadName;
-    private TextView tvPitch;
-    private TextView tvDepth;
-    private TextView tvPassesCount;
+    private static final long LIVE_UPDATE_MS = 200; // период опроса живых координат
+
+    private LinearLayout headerRow;
+    private StrokeTextView tvHeaderName;
+    private StrokeTextView tvHeaderPasses;
+    private StrokeTextView tvHeaderDepth;
+    private TextView tvToggleExternal;
+    private TextView tvToggleSeparator;
+    private TextView tvToggleInternal;
     private TextView tvStartDiameterLabel;
-    private TextView tvStartDiameter;
-    private TextView tvFinalDiameter;
+    private StrokeTextView tvStartDiameter;
+    private StrokeTextView tvFinalDiameter;
+    private StrokeTextView tvCurrentDiameter;
+    private StrokeTextView tvZCoordinate;
     private TextView tvProgressPercent;
     private ProgressBar progressBar;
     private ListView passesList;
-    private Button btnExternal;
-    private Button btnInternal;
     private Button btnReset;
     private Button btnClose;
+
+    // Живые координаты D (текущий диаметр) и Z обновляются опросом общего DROData
+    private final Handler liveHandler = new Handler();
+    private final Runnable liveUpdater = new Runnable() {
+        @Override
+        public void run() {
+            updateCurrentReadings();
+            liveHandler.postDelayed(this, LIVE_UPDATE_MS);
+        }
+    };
 
     private PassAdapter adapter;
 
@@ -80,25 +98,27 @@ public class ThreadDetailActivity extends AppCompatActivity {
     }
 
     private void initViews() {
-        tvThreadName = findViewById(R.id.tv_thread_name);
-        tvPitch = findViewById(R.id.tv_pitch);
-        tvDepth = findViewById(R.id.tv_depth);
-        tvPassesCount = findViewById(R.id.tv_passes_count);
+        headerRow = findViewById(R.id.header_row);
+        tvHeaderName = findViewById(R.id.tv_header_name);
+        tvHeaderPasses = findViewById(R.id.tv_header_passes);
+        tvHeaderDepth = findViewById(R.id.tv_header_depth);
+        tvToggleExternal = findViewById(R.id.tv_toggle_external);
+        tvToggleSeparator = findViewById(R.id.tv_toggle_separator);
+        tvToggleInternal = findViewById(R.id.tv_toggle_internal);
         tvStartDiameterLabel = findViewById(R.id.tv_start_diameter_label);
         tvStartDiameter = findViewById(R.id.tv_start_diameter);
         tvFinalDiameter = findViewById(R.id.tv_final_diameter);
+        tvCurrentDiameter = findViewById(R.id.tv_current_diameter);
+        tvZCoordinate = findViewById(R.id.tv_z_coordinate);
         tvProgressPercent = findViewById(R.id.tv_progress_percent);
         progressBar = findViewById(R.id.progress_bar);
         passesList = findViewById(R.id.passes_list);
-        btnExternal = findViewById(R.id.btn_external);
-        btnInternal = findViewById(R.id.btn_internal);
         btnReset = findViewById(R.id.btn_reset);
         btnClose = findViewById(R.id.btn_close);
 
-        // Set static values
-        tvThreadName.setText(threadInfo.name);
-        tvPitch.setText(String.format(Locale.US, "%.3f мм", threadInfo.pitch));
-        // Глубина врезания зависит от типа резьбы — обновляется в updateCalculation()
+        // Заголовок: обозначение резьбы с шагом, например «M10 х 1.500мм»
+        tvHeaderName.setText(String.format(Locale.US, "%s х %.3fмм",
+                threadInfo.name, threadInfo.pitch));
     }
 
     private void loadProgress() {
@@ -143,38 +163,45 @@ public class ThreadDetailActivity extends AppCompatActivity {
         calculation = ThreadPassCalculator.calculate(threadInfo, threadType,
                 ThreadPassCalculator.InfeedMethod.RADIAL, completedPasses);
 
-        // Update UI
-        tvPassesCount.setText(String.valueOf(calculation.totalPasses));
+        // Заголовок: число проходов и полная глубина проточки
+        tvHeaderPasses.setText(String.format(Locale.US, "%d %s",
+                calculation.totalPasses, passesWord(calculation.totalPasses)));
+        tvHeaderDepth.setText(String.format(Locale.US, "%.3f проточка",
+                calculation.totalDepth));
 
-        // Наружная резьба начинается с заготовки (начальный диаметр),
-        // внутренняя — с отверстия под резьбу
+        // Наружная резьба начинается с заготовки (наружный диаметр),
+        // внутренняя — с отверстия под резьбу (внутренний диаметр)
         boolean internal = threadType == ThreadDatabase.ThreadType.INTERNAL;
-        tvStartDiameterLabel.setText(internal ? "Отверстие под резьбу" : "Начальный диаметр");
+        tvStartDiameterLabel.setText(internal ? "Внутренний диаметр" : "Наружный диаметр");
         tvStartDiameter.setText(String.format(Locale.US, "%.3f",
                 calculation.startDiameter));
         tvFinalDiameter.setText(String.format(Locale.US, "%.3f",
                 calculation.finalDiameter));
 
-        // Глубина врезания: наружная — от заготовки до впадины,
-        // внутренняя — от отверстия до номинала (сумма всех приростов)
-        tvDepth.setText(String.format(Locale.US, "%.3f мм", calculation.totalDepth));
+        // Живые показания обновятся сразу, не дожидаясь таймера
+        updateCurrentReadings();
 
         // Update progress
         int progress = (int) calculation.getProgressPercent();
         progressBar.setProgress(progress);
         tvProgressPercent.setText(String.format(Locale.US, "%d%%", progress));
 
-        // Update type buttons
-        btnExternal.setSelected(threadType == ThreadDatabase.ThreadType.EXTERNAL);
-        btnInternal.setSelected(threadType == ThreadDatabase.ThreadType.INTERNAL);
+        // Подсветка активного слова в переключателе типа резьбы
+        tvToggleExternal.setTextColor(getResources().getColor(threadType == ThreadDatabase.ThreadType.EXTERNAL
+                ? R.color.text_bright : R.color.text_dim));
+        tvToggleInternal.setTextColor(getResources().getColor(threadType == ThreadDatabase.ThreadType.INTERNAL
+                ? R.color.text_bright : R.color.text_dim));
 
         // Update list
         adapter = new PassAdapter(calculation);
         passesList.setAdapter(adapter);
+
+        // Крупные надписи подгоняются под ширину экрана после смены текстов
+        refitTexts();
     }
 
     private void setupListeners() {
-        btnExternal.setOnClickListener(v -> {
+        tvToggleExternal.setOnClickListener(v -> {
             if (threadType != ThreadDatabase.ThreadType.EXTERNAL) {
                 threadType = ThreadDatabase.ThreadType.EXTERNAL;
                 clearProgress();
@@ -182,7 +209,7 @@ public class ThreadDetailActivity extends AppCompatActivity {
             }
         });
 
-        btnInternal.setOnClickListener(v -> {
+        tvToggleInternal.setOnClickListener(v -> {
             if (threadType != ThreadDatabase.ThreadType.INTERNAL) {
                 threadType = ThreadDatabase.ThreadType.INTERNAL;
                 clearProgress();
@@ -226,6 +253,102 @@ public class ThreadDetailActivity extends AppCompatActivity {
                 calculation.completedDepth = cumulative;
             }
         }
+    }
+
+    /**
+     * Живые показания DRO: текущий диаметр (ось D) и координата Z.
+     * MainActivity регистрирует свой DROData через DROData.setActive(),
+     * Bluetooth-поток продолжает его обновлять, пока открыт этот экран.
+     */
+    private void updateCurrentReadings() {
+        DROData active = DROData.getActive();
+        if (active == null) {
+            tvCurrentDiameter.setText("-");
+            tvZCoordinate.setText("-");
+            return;
+        }
+        tvCurrentDiameter.setText(String.format(Locale.US, "%.3f", active.getD()));
+        tvZCoordinate.setText(String.format(Locale.US, "%.3f", active.getZ()));
+    }
+
+    /**
+     * Пересчитать крупные надписи под фактическую ширину экрана.
+     * Вызывается после смены расчёта: тексты меняются, поэтому меряем заново.
+     */
+    private void refitTexts() {
+        findViewById(android.R.id.content).post(() -> {
+            fitHeader();
+            fitSquareValues();
+        });
+    }
+
+    /**
+     * Заголовок: базовые размеры заданы под широкий экран; на узком
+     * пропорционально уменьшаем все сегменты, чтобы строка не обрезалась.
+     */
+    private void fitHeader() {
+        int avail = headerRow.getWidth() - headerRow.getPaddingLeft() - headerRow.getPaddingRight();
+        if (avail <= 0) return;
+
+        TextView[] views = {tvHeaderName, tvHeaderPasses, tvHeaderDepth,
+                tvToggleSeparator, tvToggleExternal, tvToggleInternal};
+        float[] baseSp = {52f, 34f, 34f, 30f, 30f, 30f};
+        for (int i = 0; i < views.length; i++) {
+            views[i].setTextSize(TypedValue.COMPLEX_UNIT_SP, baseSp[i]);
+        }
+
+        float needed = 0f;
+        for (TextView v : views) {
+            CharSequence t = v.getText();
+            needed += v.getPaint().measureText(t == null ? "" : t.toString());
+        }
+        // Промежутки между сегментами и внутренние отступы слов переключателя
+        float density = getResources().getDisplayMetrics().density;
+        float fixed = (16f * 2 + 10f * 4 + 8f) * density;
+
+        float k = Math.min(1f, (avail - fixed) / Math.max(needed, 1f));
+        for (int i = 0; i < views.length; i++) {
+            views[i].setTextSize(TypedValue.COMPLEX_UNIT_SP, baseSp[i] * k);
+        }
+    }
+
+    /**
+     * Значения в квадратах: общий масштаб по самому широкому числу
+     * (координата Z бывает и трёхзначной, и с минусом)
+     */
+    private void fitSquareValues() {
+        View square = findViewById(R.id.square_start);
+        int avail = square.getWidth() - square.getPaddingLeft() - square.getPaddingRight();
+        if (avail <= 0) return;
+
+        StrokeTextView[] values = {tvStartDiameter, tvFinalDiameter,
+                tvCurrentDiameter, tvZCoordinate};
+        for (StrokeTextView v : values) {
+            v.setTextSize(TypedValue.COMPLEX_UNIT_SP, 36f);
+        }
+        float max = 1f;
+        for (StrokeTextView v : values) {
+            CharSequence t = v.getText();
+            max = Math.max(max, v.getPaint().measureText(t == null ? "" : t.toString()));
+        }
+        // Живые значения (D и Z) меняются во время работы: оставляем запас
+        // под самый широкий вариант чтения с минусом
+        max = Math.max(max, tvZCoordinate.getPaint().measureText("-888.888"));
+        float k = Math.min(1f, avail / max);
+        for (StrokeTextView v : values) {
+            v.setTextSize(TypedValue.COMPLEX_UNIT_SP, 36f * k);
+        }
+    }
+
+    /**
+     * Правильная форма слова «проход» для числа проходов
+     */
+    private static String passesWord(int n) {
+        int n10 = n % 10;
+        int n100 = n % 100;
+        if (n10 == 1 && n100 != 11) return "проход";
+        if (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return "прохода";
+        return "проходов";
     }
 
     /**
@@ -339,5 +462,18 @@ public class ThreadDetailActivity extends AppCompatActivity {
         if (hasFocus) {
             enableFullscreenMode();
         }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Живые координаты: опрашиваем общий DROData каждые LIVE_UPDATE_MS
+        liveHandler.post(liveUpdater);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        liveHandler.removeCallbacks(liveUpdater);
     }
 }

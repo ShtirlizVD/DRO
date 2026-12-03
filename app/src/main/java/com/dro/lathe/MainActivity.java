@@ -285,6 +285,9 @@ public class MainActivity extends AppCompatActivity implements BluetoothService.
 
     private void initData() {
         droData = new DROData();
+        // Регистрируем в общем хранилище, чтобы помощник резьбы
+        // видел живые координаты D и Z
+        DROData.setActive(droData);
         bluetoothService = new BluetoothService(this);
         prefs = getSharedPreferences("DRO_PREFS", MODE_PRIVATE);
 
