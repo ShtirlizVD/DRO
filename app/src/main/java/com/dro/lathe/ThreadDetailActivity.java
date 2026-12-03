@@ -195,6 +195,9 @@ public class ThreadDetailActivity extends AppCompatActivity {
         adapter = new PassAdapter(calculation);
         passesList.setAdapter(adapter);
 
+        // Список следует за текущим проходом
+        scrollCurrentPassIntoView();
+
         // Крупные надписи подгоняются под ширину экрана после смены текстов
         refitTexts();
     }
@@ -340,6 +343,57 @@ public class ThreadDetailActivity extends AppCompatActivity {
             fitHeader();
             fitSquareValues();
         });
+    }
+
+    /**
+     * Автопрокрутка списка проходов: пока текущий проход помещается
+     * на экране, список стоит на месте; когда следующий проход
+     * перестаёт помещаться, список сдвигается на один шаг так, что
+     * только что выполненный проход стоит на второй строке снизу
+     * (при переходе на 7-й проход 6-й встаёт там, где раньше был 4-й).
+     */
+    private void scrollCurrentPassIntoView() {
+        if (passesList.getChildCount() > 0) {
+            positionListAtCurrentPass();
+        } else {
+            // Список ещё не разложен — дождёмся первого layout
+            passesList.post(() -> positionListAtCurrentPass());
+        }
+    }
+
+    private void positionListAtCurrentPass() {
+        if (calculation == null || calculation.passes.isEmpty()) return;
+
+        // Текущий проход — первый невыполненный
+        int current = -1;
+        for (int i = 0; i < calculation.passes.size(); i++) {
+            if (!calculation.passes.get(i).isCompleted) {
+                current = i;
+                break;
+            }
+        }
+        if (current < 0) {
+            current = calculation.passes.size(); // всё выполнено
+        }
+
+        // Сколько строк списка реально видно на экране
+        View first = passesList.getChildAt(0);
+        if (first == null || first.getHeight() == 0) return;
+        int rowPitch = first.getHeight() + passesList.getDividerHeight();
+        int listHeight = passesList.getHeight()
+                - passesList.getPaddingTop() - passesList.getPaddingBottom();
+        int visible = Math.max(1, listHeight / rowPitch);
+
+        int firstPos;
+        if (current + 1 > visible) {
+            // Текущий проход за нижним краем: строка выше текущего —
+            // вторая снизу, под текущим остаётся одна строка запаса
+            firstPos = current - (visible - 2);
+        } else {
+            firstPos = 0;
+        }
+        firstPos = Math.max(0, Math.min(firstPos, calculation.passes.size() - visible));
+        passesList.setSelection(firstPos);
     }
 
     /**
