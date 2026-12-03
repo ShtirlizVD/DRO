@@ -287,15 +287,16 @@ public class ThreadDetailActivity extends AppCompatActivity {
             }
 
             // Контур цифр: тонкий тёмный, а на жёлтой строке следующего
-            // прохода — чёрный, чтобы цифры читались на ярком фоне
+            // прохода — чёрный, чтобы цифры читались на ярком фоне.
+            // 4f — под крупные цифры (45-48sp), на мелких выглядел бы грубо
             int strokeColor = current ? Color.BLACK : 0xFF303030;
-            tvPassNumber.setStrokeWidth(3f);
+            tvPassNumber.setStrokeWidth(4f);
             tvPassNumber.setStrokeColor(strokeColor);
-            tvDepthInc.setStrokeWidth(3f);
+            tvDepthInc.setStrokeWidth(4f);
             tvDepthInc.setStrokeColor(strokeColor);
-            tvTotalDepth.setStrokeWidth(3f);
+            tvTotalDepth.setStrokeWidth(4f);
             tvTotalDepth.setStrokeColor(strokeColor);
-            tvDiameter.setStrokeWidth(3f);
+            tvDiameter.setStrokeWidth(4f);
             tvDiameter.setStrokeColor(strokeColor);
 
             return convertView;

@@ -79,7 +79,7 @@
                     android:layout_height="wrap_content"
                     android:text="Шаг"
                     android:textColor="@color/text_dim"
-                    android:textSize="11sp" />
+                    android:textSize="12sp" />
 
                 <TextView
                     android:id="@+id/tv_pitch"
@@ -87,7 +87,7 @@
                     android:layout_height="wrap_content"
                     android:text="1.500 мм"
                     android:textColor="@color/coord_x"
-                    android:textSize="18sp"
+                    android:textSize="27sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -103,7 +103,7 @@
                     android:layout_height="wrap_content"
                     android:text="Глубина"
                     android:textColor="@color/text_dim"
-                    android:textSize="11sp" />
+                    android:textSize="12sp" />
 
                 <TextView
                     android:id="@+id/tv_depth"
@@ -111,7 +111,7 @@
                     android:layout_height="wrap_content"
                     android:text="0.920 мм"
                     android:textColor="@color/coord_z"
-                    android:textSize="18sp"
+                    android:textSize="27sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -127,7 +127,7 @@
                     android:layout_height="wrap_content"
                     android:text="Проходов"
                     android:textColor="@color/text_dim"
-                    android:textSize="11sp" />
+                    android:textSize="12sp" />
 
                 <TextView
                     android:id="@+id/tv_passes_count"
@@ -135,7 +135,7 @@
                     android:layout_height="wrap_content"
                     android:text="11"
                     android:textColor="@color/coord_d"
-                    android:textSize="18sp"
+                    android:textSize="27sp"
                     android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
@@ -160,7 +160,7 @@
                     android:layout_height="wrap_content"
                     android:text="Начальный диаметр"
                     android:textColor="@color/text_dim"
-                    android:textSize="11sp" />
+                    android:textSize="12sp" />
 
                 <TextView
                     android:id="@+id/tv_start_diameter"
@@ -168,7 +168,7 @@
                     android:layout_height="wrap_content"
                     android:text="10.000"
                     android:textColor="@color/text_bright"
-                    android:textSize="16sp" />
+                    android:textSize="27sp" />
             </LinearLayout>
 
             <LinearLayout
@@ -183,7 +183,7 @@
                     android:layout_height="wrap_content"
                     android:text="Конечный диам."
                     android:textColor="@color/text_dim"
-                    android:textSize="11sp" />
+                    android:textSize="12sp" />
 
                 <TextView
                     android:id="@+id/tv_final_diameter"
@@ -191,7 +191,7 @@
                     android:layout_height="wrap_content"
                     android:text="8.160"
                     android:textColor="@color/text_bright"
-                    android:textSize="16sp" />
+                    android:textSize="27sp" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>
@@ -210,7 +210,7 @@
             android:layout_height="wrap_content"
             android:text="Прогресс:"
             android:textColor="@color/text_dim"
-            android:textSize="12sp" />
+            android:textSize="14sp" />
 
         <ProgressBar
             android:id="@+id/progress_bar"
@@ -229,7 +229,7 @@
             android:layout_height="wrap_content"
             android:text="0%"
             android:textColor="@color/coord_x"
-            android:textSize="14sp"
+            android:textSize="18sp"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -242,11 +242,11 @@
         android:background="@color/bg_darker">
 
         <TextView
-            android:layout_width="44dp"
+            android:layout_width="64dp"
             android:layout_height="wrap_content"
             android:text="#"
             android:textColor="@color/text_dim"
-            android:textSize="15sp"
+            android:textSize="18sp"
             android:textStyle="bold"
             android:gravity="center" />
 
@@ -256,7 +256,7 @@
             android:layout_weight="1"
             android:text="Глубина"
             android:textColor="@color/text_dim"
-            android:textSize="15sp"
+            android:textSize="18sp"
             android:textStyle="bold"
             android:gravity="center" />
 
@@ -266,7 +266,7 @@
             android:layout_weight="1"
             android:text="Сумма"
             android:textColor="@color/text_dim"
-            android:textSize="15sp"
+            android:textSize="18sp"
             android:textStyle="bold"
             android:gravity="center" />
 
@@ -276,7 +276,7 @@
             android:layout_weight="1"
             android:text="Диаметр"
             android:textColor="@color/text_dim"
-            android:textSize="15sp"
+            android:textSize="18sp"
             android:textStyle="bold"
             android:gravity="center" />
 
@@ -285,7 +285,7 @@
             android:layout_height="wrap_content"
             android:text="Статус"
             android:textColor="@color/text_dim"
-            android:textSize="15sp"
+            android:textSize="18sp"
             android:textStyle="bold"
             android:gravity="center" />
     </LinearLayout>
