@@ -154,7 +154,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Начальный диам."
+                    android:text="Отверстие"
                     android:textColor="@color/text_dim"
                     android:textSize="11sp" />
 
@@ -186,29 +186,6 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="8.160"
-                    android:textColor="@color/text_bright"
-                    android:textSize="16sp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:padding="4dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Отверстие"
-                    android:textColor="@color/text_dim"
-                    android:textSize="11sp" />
-
-                <TextView
-                    android:id="@+id/tv_tap_drill"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="8.500"
                     android:textColor="@color/text_bright"
                     android:textSize="16sp" />
             </LinearLayout>
@@ -265,7 +242,7 @@
             android:layout_height="wrap_content"
             android:text="#"
             android:textColor="@color/text_dim"
-            android:textSize="11sp"
+            android:textSize="15sp"
             android:textStyle="bold"
             android:gravity="center" />
 
@@ -275,7 +252,7 @@
             android:layout_weight="1"
             android:text="Глубина"
             android:textColor="@color/text_dim"
-            android:textSize="11sp"
+            android:textSize="15sp"
             android:textStyle="bold"
             android:gravity="center" />
 
@@ -285,7 +262,7 @@
             android:layout_weight="1"
             android:text="Сумма"
             android:textColor="@color/text_dim"
-            android:textSize="11sp"
+            android:textSize="15sp"
             android:textStyle="bold"
             android:gravity="center" />
 
@@ -295,16 +272,16 @@
             android:layout_weight="1"
             android:text="Диаметр"
             android:textColor="@color/text_dim"
-            android:textSize="11sp"
+            android:textSize="15sp"
             android:textStyle="bold"
             android:gravity="center" />
 
         <TextView
-            android:layout_width="50dp"
+            android:layout_width="60dp"
             android:layout_height="wrap_content"
             android:text="Статус"
             android:textColor="@color/text_dim"
-            android:textSize="11sp"
+            android:textSize="15sp"
             android:textStyle="bold"
             android:gravity="center" />
     </LinearLayout>

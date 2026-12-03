@@ -44,40 +44,6 @@
             android:layout_marginStart="4dp" />
     </LinearLayout>
 
-    <!-- Thread Type Selection -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_marginTop="6dp"
-        android:gravity="center">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Тип резьбы: "
-            android:textColor="@color/text_dim"
-            android:textSize="12sp" />
-
-        <Button
-            android:id="@+id/btn_type_external"
-            android:layout_width="80dp"
-            android:layout_height="32dp"
-            android:text="Наруж."
-            android:textSize="11sp"
-            android:background="@drawable/button_tool"
-            android:layout_marginStart="4dp" />
-
-        <Button
-            android:id="@+id/btn_type_internal"
-            android:layout_width="80dp"
-            android:layout_height="32dp"
-            android:text="Внутр."
-            android:textSize="11sp"
-            android:background="@drawable/button_tool"
-            android:layout_marginStart="4dp" />
-    </LinearLayout>
-
     <!-- Header -->
     <LinearLayout
         android:layout_width="match_parent"

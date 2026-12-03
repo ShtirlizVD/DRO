@@ -43,7 +43,6 @@ public class ThreadDetailActivity extends AppCompatActivity {
     private TextView tvPassesCount;
     private TextView tvStartDiameter;
     private TextView tvFinalDiameter;
-    private TextView tvTapDrill;
     private TextView tvProgressPercent;
     private ProgressBar progressBar;
     private ListView passesList;
@@ -86,7 +85,6 @@ public class ThreadDetailActivity extends AppCompatActivity {
         tvPassesCount = findViewById(R.id.tv_passes_count);
         tvStartDiameter = findViewById(R.id.tv_start_diameter);
         tvFinalDiameter = findViewById(R.id.tv_final_diameter);
-        tvTapDrill = findViewById(R.id.tv_tap_drill);
         tvProgressPercent = findViewById(R.id.tv_progress_percent);
         progressBar = findViewById(R.id.progress_bar);
         passesList = findViewById(R.id.passes_list);
@@ -99,7 +97,6 @@ public class ThreadDetailActivity extends AppCompatActivity {
         tvThreadName.setText(threadInfo.name);
         tvPitch.setText(String.format(Locale.US, "%.3f мм", threadInfo.pitch));
         tvDepth.setText(String.format(Locale.US, "%.3f мм", threadInfo.threadDepth));
-        tvTapDrill.setText(String.format(Locale.US, "%.2f", threadInfo.tapDrillSize));
     }
 
     private void loadProgress() {
@@ -231,10 +228,10 @@ public class ThreadDetailActivity extends AppCompatActivity {
 
             ThreadPassCalculator.PassInfo pass = getItem(position);
 
-            TextView tvPassNumber = convertView.findViewById(R.id.tv_pass_number);
-            TextView tvDepthInc = convertView.findViewById(R.id.tv_depth_inc);
-            TextView tvTotalDepth = convertView.findViewById(R.id.tv_total_depth);
-            TextView tvDiameter = convertView.findViewById(R.id.tv_diameter);
+            StrokeTextView tvPassNumber = convertView.findViewById(R.id.tv_pass_number);
+            StrokeTextView tvDepthInc = convertView.findViewById(R.id.tv_depth_inc);
+            StrokeTextView tvTotalDepth = convertView.findViewById(R.id.tv_total_depth);
+            StrokeTextView tvDiameter = convertView.findViewById(R.id.tv_diameter);
             ImageView ivStatus = convertView.findViewById(R.id.iv_status);
 
             // Determine if this is a spring pass (depth increment is 0)
@@ -266,9 +263,22 @@ public class ThreadDetailActivity extends AppCompatActivity {
             convertView.setBackgroundColor(bgColor);
 
             // Highlight next pass to do
-            if (!pass.isCompleted && isNextPass(position)) {
+            boolean current = !pass.isCompleted && isNextPass(position);
+            if (current) {
                 convertView.setBackgroundColor(getResources().getColor(R.color.pass_current));
             }
+
+            // Контур цифр: тонкий тёмный, а на жёлтой строке следующего
+            // прохода — чёрный, чтобы цифры читались на ярком фоне
+            int strokeColor = current ? Color.BLACK : 0xFF303030;
+            tvPassNumber.setStrokeWidth(3f);
+            tvPassNumber.setStrokeColor(strokeColor);
+            tvDepthInc.setStrokeWidth(3f);
+            tvDepthInc.setStrokeColor(strokeColor);
+            tvTotalDepth.setStrokeWidth(3f);
+            tvTotalDepth.setStrokeColor(strokeColor);
+            tvDiameter.setStrokeWidth(3f);
+            tvDiameter.setStrokeColor(strokeColor);
 
             return convertView;
         }

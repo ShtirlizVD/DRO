@@ -31,11 +31,8 @@ public class ThreadHelperActivity extends AppCompatActivity {
     private Button btnMetric;
     private Button btnInch;
     private Button btnPipe;
-    private Button btnExternal;
-    private Button btnInternal;
 
     private ThreadDatabase.ThreadCategory currentCategory = ThreadDatabase.ThreadCategory.METRIC;
-    private ThreadDatabase.ThreadType currentType = ThreadDatabase.ThreadType.EXTERNAL;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -47,6 +44,7 @@ public class ThreadHelperActivity extends AppCompatActivity {
 
         initViews();
         setupListeners();
+        updateTabs(); // подсветить активную вкладку при старте (Метрич. по умолчанию)
         updateList();
     }
 
@@ -55,10 +53,6 @@ public class ThreadHelperActivity extends AppCompatActivity {
         btnMetric = findViewById(R.id.tab_metric);
         btnInch = findViewById(R.id.tab_inch);
         btnPipe = findViewById(R.id.tab_pipe);
-
-        // External/Internal buttons (add to layout)
-        btnExternal = findViewById(R.id.btn_type_external);
-        btnInternal = findViewById(R.id.btn_type_internal);
 
         findViewById(R.id.btn_close).setOnClickListener(v -> finish());
     }
@@ -83,20 +77,8 @@ public class ThreadHelperActivity extends AppCompatActivity {
             updateList();
         });
 
-        // Type buttons
-        if (btnExternal != null) {
-            btnExternal.setOnClickListener(v -> {
-                currentType = ThreadDatabase.ThreadType.EXTERNAL;
-                updateTypeButtons();
-            });
-        }
-
-        if (btnInternal != null) {
-            btnInternal.setOnClickListener(v -> {
-                currentType = ThreadDatabase.ThreadType.INTERNAL;
-                updateTypeButtons();
-            });
-        }
+        // Тип резьбы (наружная/внутренняя) выбирается в самом экране резьбы —
+        // здесь он на список не влиял, селектор убран.
 
         // Click on thread item - open detail
         threadList.setOnItemClickListener((parent, view, position, id) -> {
@@ -111,15 +93,6 @@ public class ThreadHelperActivity extends AppCompatActivity {
         btnPipe.setSelected(currentCategory == ThreadDatabase.ThreadCategory.PIPE);
     }
 
-    private void updateTypeButtons() {
-        if (btnExternal != null) {
-            btnExternal.setSelected(currentType == ThreadDatabase.ThreadType.EXTERNAL);
-        }
-        if (btnInternal != null) {
-            btnInternal.setSelected(currentType == ThreadDatabase.ThreadType.INTERNAL);
-        }
-    }
-
     private void updateList() {
         ThreadDatabase.ThreadInfo[] threads = ThreadDatabase.getThreads(currentCategory);
         ThreadAdapter adapter = new ThreadAdapter(threads);
@@ -127,10 +100,9 @@ public class ThreadHelperActivity extends AppCompatActivity {
     }
 
     private void openThreadDetail(ThreadDatabase.ThreadInfo thread) {
+        // Тип резьбы (наружная/внутренняя) выбирается в самом экране резьбы
         Intent intent = new Intent(this, ThreadDetailActivity.class);
         intent.putExtra(ThreadDetailActivity.EXTRA_THREAD_NAME, thread.name);
-        intent.putExtra(ThreadDetailActivity.EXTRA_THREAD_TYPE,
-                currentType == ThreadDatabase.ThreadType.INTERNAL ? 1 : 0);
         startActivity(intent);
     }
 
