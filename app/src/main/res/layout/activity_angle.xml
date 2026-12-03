@@ -13,7 +13,10 @@
          большие цифры на всю ширину панели. Размер координат и ширину панели
          задаёт бакет по ширине экрана (values-sw480dp / values-sw720dp),
          размеры вторичных блоков — бакеты по высоте (values-h480dp ...
-         values-h740dp). Остаток высоты добирает автомасштаб в AngleActivity. -->
+         values-h740dp). Остаток высоты добирает автомасштаб в AngleActivity.
+
+         Показывается ТОЛЬКО ОДНО: углы ИЛИ конусы — двойной тап по боковому
+         меню переключает (AngleActivity), выбор запоминается. -->
     <LinearLayout
         android:layout_width="@dimen/angle_panel_width"
         android:layout_height="match_parent"
@@ -109,8 +112,9 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- Angle Results -->
+                <!-- Angle Results (двойной тап — переключить на конусы) -->
                 <LinearLayout
+                    android:id="@+id/block_angle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
@@ -174,8 +178,9 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- Start Point Section -->
+                <!-- Start Point Section: X и Z на двух строках, цифры крупные -->
                 <LinearLayout
+                    android:id="@+id/block_start"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/angle_block_margin"
@@ -197,7 +202,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="1dp"
-                        android:orientation="horizontal">
+                        android:gravity="center_vertical">
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -217,7 +222,15 @@
                             android:text="—"
                             android:textColor="@color/text_bright"
                             android:textSize="@dimen/angle_start_value_text_size"
+                            android:gravity="end"
                             android:includeFontPadding="false" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="1dp"
+                        android:gravity="center_vertical">
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -237,7 +250,7 @@
                             android:text="—"
                             android:textColor="@color/text_bright"
                             android:textSize="@dimen/angle_start_value_text_size"
-                            android:gravity="start"
+                            android:gravity="end"
                             android:includeFontPadding="false" />
                     </LinearLayout>
 
@@ -254,14 +267,17 @@
                         android:textSize="@dimen/angle_btn_text_size" />
                 </LinearLayout>
 
-                <!-- Taper Results -->
+                <!-- Taper Results (двойной тап — переключить на углы;
+                     по умолчанию скрыт: показывается одно из двух) -->
                 <LinearLayout
+                    android:id="@+id/block_taper"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:layout_marginTop="@dimen/angle_block_margin"
                     android:background="@color/bg_darker"
-                    android:padding="2dp">
+                    android:padding="2dp"
+                    android:visibility="gone">
 
                     <!-- Taper Z -->
                     <LinearLayout

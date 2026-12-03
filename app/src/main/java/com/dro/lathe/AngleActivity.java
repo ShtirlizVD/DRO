@@ -10,6 +10,8 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.TypedValue;
+import android.view.GestureDetector;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
@@ -22,7 +24,9 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
+import java.util.IdentityHashMap;
 import java.util.Locale;
+import java.util.Map;
 
 import yuku.ambilwarna.AmbilWarnaDialog;
 
@@ -41,6 +45,15 @@ public class AngleActivity extends AppCompatActivity {
     private Button btnSetStart;
     private AngleView angleView;
 
+    // Блоки бокового меню: показываем один — углы ИЛИ конусы (двойной тап)
+    private ViewGroup angleBlock, taperBlock, startBlock;
+    private boolean showTaper;
+
+    /** Стартовые размеры текста и отступов — чтобы после двойного тапа
+     *  (углы <-> конусы) пересчитать автомасштаб с нуля */
+    private final IdentityHashMap<TextView, Float> initialTextSizes = new IdentityHashMap<>();
+    private final IdentityHashMap<View, Integer> initialTopMargins = new IdentityHashMap<>();
+
     private double startX = Double.NaN, startZ = Double.NaN;
 
     private SharedPreferences prefs;
@@ -55,6 +68,7 @@ public class AngleActivity extends AppCompatActivity {
     private int colorX, colorZ;
 
     private static final String PREF_HYP_COLOR = "hypotenuse_color";
+    private static final String PREF_SHOW_TAPER = "angle_show_taper";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -73,8 +87,14 @@ public class AngleActivity extends AppCompatActivity {
         colorZ = prefs.getInt("color_z", ContextCompat.getColor(this, R.color.coord_z));
 
         initViews();
+
+        // Показываем один блок: углы ИЛИ конусы (выбор запоминаем)
+        showTaper = prefs.getBoolean(PREF_SHOW_TAPER, false);
+        applyBlocksVisibility();
+
         applyColors();
         setupListeners();
+        setupDoubleTapToggle();
         setupPositionUpdater();
         loadHypotenuseColor();
         setupMenuAutoScale();
@@ -121,6 +141,10 @@ public class AngleActivity extends AppCompatActivity {
         
         btnSetStart = findViewById(R.id.btn_set_start);
         angleView = findViewById(R.id.angle_view);
+
+        angleBlock = findViewById(R.id.block_angle);
+        taperBlock = findViewById(R.id.block_taper);
+        startBlock = findViewById(R.id.block_start);
     }
 
     /**
@@ -128,23 +152,16 @@ public class AngleActivity extends AppCompatActivity {
      * Этап 1: масштабируем весь текст меню (кроме кнопок), пока текущие
      * координаты X/Z не упрутся в angle_pos_text_max (число не шире панели)
      * или меню не заполнит высоту экрана.
-     * Этап 2: если место ещё осталось — увеличиваем только вторичные блоки
-     * (углы, конусы, точка старта) до потолка angle_value_text_max.
-     * Этап 3: если после потолков всё равно остаётся зазор — раздвигаем
-     * блоки равномерными отступами, чтобы не было пустоты над кнопкой
-     * «Закрыть». Кнопки (фиксированная высота) не масштабируются.
+     * Этап 2а: видимый блок цифр (углы ИЛИ конусы — двойной тап переключает)
+     * растим до потолка angle_value_text_max, но не шире панели.
+     * Этап 2б: точку старта растим до её потолка по ширине панели.
+     * Этап 3: остаток раздвигаем равномерными отступами между видимыми
+     * блоками, чтобы не было пустоты над кнопкой «Закрыть».
+     * Кнопки (фиксированная высота) не масштабируются.
      */
     private void setupMenuAutoScale() {
         final ScrollView scroll = findViewById(R.id.scroll_menu);
         final ViewGroup content = findViewById(R.id.menu_content);
-        final View posBlock = findViewById(R.id.block_current_pos);
-        final float maxPosPx = getResources().getDimension(R.dimen.angle_pos_text_max);
-        final float maxValPx = getResources().getDimension(R.dimen.angle_value_text_max);
-        final int minGapPx = (int) TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_DIP, 6, getResources().getDisplayMetrics());
-        // запас для потолка этапа 2: чтобы цифры не вылезли за ширину панели
-        final int widthGuardPx = (int) TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_DIP, 8, getResources().getDisplayMetrics());
 
         content.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
             private boolean done = false;
@@ -154,67 +171,178 @@ public class AngleActivity extends AppCompatActivity {
                 if (done) return;
                 int viewport = scroll.getHeight();
                 if (viewport <= 0 || scroll.getWidth() <= 0) return;
-
-                int wSpec = View.MeasureSpec.makeMeasureSpec(scroll.getWidth(), View.MeasureSpec.EXACTLY);
-                int hSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
-
-                // Этап 1: всё вместе — до потолка координат или заполнения
-                for (int i = 0; i < 8; i++) {
-                    content.measure(wSpec, hSpec);
-                    float ratio = viewport / (float) content.getMeasuredHeight();
-                    float cap = Math.min(maxPosPx / tvCurrentX.getTextSize(),
-                                         maxValPx / tvAngleZ.getTextSize());
-                    float scale = Math.min(ratio, cap);
-                    if (scale <= 1.02f) break;
-                    scaleMenuText(content, scale, null);
-                }
-                // Этап 2: только вторичные блоки — до потолка больших цифр.
-                // Потолок не выше ширины панели: «60.00°» / «1:5729» (≈3em)
-                // не должны вылезать за края, даже если angle_value_text_max
-                // задан очень большим.
-                float maxValCapPx = Math.min(maxValPx,
-                        (scroll.getWidth() - widthGuardPx) / 3.1f);
-                for (int i = 0; i < 12; i++) {
-                    content.measure(wSpec, hSpec);
-                    float ratio = viewport / (float) content.getMeasuredHeight();
-                    if (ratio <= 1.02f) break;
-                    float cap = maxValCapPx / tvAngleZ.getTextSize();
-                    float scale = Math.min(ratio, cap);
-                    if (scale <= 1.02f) break;
-                    scaleMenuText(content, scale, posBlock);
-                }
-                // Этап 3: остаток — в равномерные отступы между блоками
-                content.measure(wSpec, hSpec);
-                int leftover = viewport - content.getMeasuredHeight();
-                if (leftover > minGapPx && content.getChildCount() > 1) {
-                    int add = leftover / (content.getChildCount() - 1);
-                    for (int i = 1; i < content.getChildCount(); i++) {
-                        View child = content.getChildAt(i);
-                        ViewGroup.MarginLayoutParams lp =
-                                (ViewGroup.MarginLayoutParams) child.getLayoutParams();
-                        lp.topMargin += add;
-                        child.setLayoutParams(lp);
-                    }
-                }
                 done = true;
                 content.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+
+                saveInitialSizes(content);
+                rescaleMenu(scroll, content, viewport);
             }
         });
     }
 
-    /** Рекурсивно увеличить текст меню (кроме кнопок и ветки skip) в scale раз */
-    private void scaleMenuText(View root, float scale, View skip) {
+    /** Пересчитать автомасштаб: первый запуск и после переключения угол/конус */
+    private void rescaleMenu(ScrollView scroll, ViewGroup content, int viewport) {
+        int wSpec = View.MeasureSpec.makeMeasureSpec(scroll.getWidth(), View.MeasureSpec.EXACTLY);
+        int hSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
+
+        final float maxPosPx = getResources().getDimension(R.dimen.angle_pos_text_max);
+        final float maxValPx = getResources().getDimension(R.dimen.angle_value_text_max);
+        final int minGapPx = (int) TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, 6, getResources().getDisplayMetrics());
+        // Цифры не шире панели: «60.00°» / «1:5729» ≈ 3.1em с запасом
+        final int valGuardPx = (int) TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, 8, getResources().getDisplayMetrics());
+        float maxValCapPx = Math.min(maxValPx, (scroll.getWidth() - valGuardPx) / 3.1f);
+        // Строка точки старта «X −999.999» ≈ 5.5em с запасом
+        final int startGuardPx = (int) TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, 12, getResources().getDisplayMetrics());
+        float startCapPx = (scroll.getWidth() - startGuardPx) / 5.5f;
+
+        TextView refDigits = showTaper ? tvTaperZ : tvAngleZ;
+        ViewGroup digitsBlock = showTaper ? taperBlock : angleBlock;
+
+        // Этап 1: всё вместе — до потолка координат или заполнения
+        for (int i = 0; i < 12; i++) {
+            content.measure(wSpec, hSpec);
+            float ratio = viewport / (float) content.getMeasuredHeight();
+            float cap = Math.min(maxPosPx / tvCurrentX.getTextSize(),
+                                 maxValCapPx / refDigits.getTextSize());
+            float scale = Math.min(ratio, cap);
+            if (scale <= 1.02f) break;
+            scaleMenuText(content, scale);
+        }
+        // Этап 2а: только видимый блок цифр (углы ИЛИ конусы)
+        for (int i = 0; i < 12; i++) {
+            content.measure(wSpec, hSpec);
+            float ratio = viewport / (float) content.getMeasuredHeight();
+            if (ratio <= 1.02f) break;
+            float cap = maxValCapPx / refDigits.getTextSize();
+            float scale = Math.min(ratio, cap);
+            if (scale <= 1.02f) break;
+            scaleMenuText(digitsBlock, scale);
+        }
+        // Этап 2б: только точка старта — до потолка по ширине строки
+        for (int i = 0; i < 12; i++) {
+            content.measure(wSpec, hSpec);
+            float ratio = viewport / (float) content.getMeasuredHeight();
+            if (ratio <= 1.02f) break;
+            float cap = startCapPx / tvStartX.getTextSize();
+            float scale = Math.min(ratio, cap);
+            if (scale <= 1.02f) break;
+            scaleMenuText(startBlock, scale);
+        }
+        // Этап 3: остаток — в равномерные отступы между видимыми блоками
+        content.measure(wSpec, hSpec);
+        int leftover = viewport - content.getMeasuredHeight();
+        if (leftover > minGapPx) {
+            int visible = 0;
+            for (int i = 0; i < content.getChildCount(); i++) {
+                if (content.getChildAt(i).getVisibility() != View.GONE) visible++;
+            }
+            if (visible > 1) {
+                int add = leftover / (visible - 1);
+                boolean first = true;
+                for (int i = 0; i < content.getChildCount(); i++) {
+                    View child = content.getChildAt(i);
+                    if (child.getVisibility() == View.GONE) continue;
+                    if (first) { first = false; continue; }
+                    ViewGroup.MarginLayoutParams lp =
+                            (ViewGroup.MarginLayoutParams) child.getLayoutParams();
+                    lp.topMargin += add;
+                    child.setLayoutParams(lp);
+                }
+            }
+        }
+    }
+
+    /** Запомнить стартовые размеры текста и отступов (до первого масштабирования) */
+    private void saveInitialSizes(ViewGroup content) {
+        collectInitialTextSizes(content);
+        for (int i = 0; i < content.getChildCount(); i++) {
+            View child = content.getChildAt(i);
+            ViewGroup.MarginLayoutParams lp =
+                    (ViewGroup.MarginLayoutParams) child.getLayoutParams();
+            initialTopMargins.put(child, lp.topMargin);
+        }
+    }
+
+    private void collectInitialTextSizes(View root) {
+        if (root instanceof Button) return;
+        if (root instanceof TextView) {
+            initialTextSizes.put((TextView) root, ((TextView) root).getTextSize());
+        } else if (root instanceof ViewGroup) {
+            ViewGroup vg = (ViewGroup) root;
+            for (int i = 0; i < vg.getChildCount(); i++) {
+                collectInitialTextSizes(vg.getChildAt(i));
+            }
+        }
+    }
+
+    /** Вернуть тексту и отступам стартовые размеры */
+    private void restoreInitialSizes() {
+        for (Map.Entry<TextView, Float> e : initialTextSizes.entrySet()) {
+            e.getKey().setTextSize(TypedValue.COMPLEX_UNIT_PX, e.getValue());
+        }
+        for (Map.Entry<View, Integer> e : initialTopMargins.entrySet()) {
+            View child = e.getKey();
+            ViewGroup.MarginLayoutParams lp =
+                    (ViewGroup.MarginLayoutParams) child.getLayoutParams();
+            lp.topMargin = e.getValue();
+            child.setLayoutParams(lp);
+        }
+    }
+
+    /** Рекурсивно увеличить текст (кроме кнопок) в scale раз внутри root */
+    private void scaleMenuText(View root, float scale) {
         if (root instanceof Button) return; // кнопки фиксированной высоты — не трогаем
-        if (skip != null && root == skip) return; // этап 2: текущие координаты не растим
         if (root instanceof TextView) {
             TextView tv = (TextView) root;
             tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, tv.getTextSize() * scale);
         } else if (root instanceof ViewGroup) {
             ViewGroup vg = (ViewGroup) root;
             for (int i = 0; i < vg.getChildCount(); i++) {
-                scaleMenuText(vg.getChildAt(i), scale, skip);
+                scaleMenuText(vg.getChildAt(i), scale);
             }
         }
+    }
+
+    /** Двойной тап по боковому меню: показать конусы вместо углов и наоборот */
+    private void setupDoubleTapToggle() {
+        final GestureDetector detector = new GestureDetector(this,
+                new GestureDetector.SimpleOnGestureListener() {
+                    @Override
+                    public boolean onDoubleTap(MotionEvent e) {
+                        toggleAngleTaper();
+                        return true;
+                    }
+                });
+        View.OnTouchListener listener = (v, event) -> {
+            detector.onTouchEvent(event);
+            return true;
+        };
+        findViewById(R.id.block_current_pos).setOnTouchListener(listener);
+        angleBlock.setOnTouchListener(listener);
+        taperBlock.setOnTouchListener(listener);
+    }
+
+    private void toggleAngleTaper() {
+        showTaper = !showTaper;
+        prefs.edit().putBoolean(PREF_SHOW_TAPER, showTaper).apply();
+        applyBlocksVisibility();
+        if (initialTextSizes.isEmpty()) return; // первый layout ещё не прошёл — там посчитается
+        restoreInitialSizes();
+
+        ScrollView scroll = findViewById(R.id.scroll_menu);
+        ViewGroup content = findViewById(R.id.menu_content);
+        int viewport = scroll.getHeight();
+        if (viewport > 0 && scroll.getWidth() > 0) {
+            rescaleMenu(scroll, content, viewport);
+        }
+    }
+
+    private void applyBlocksVisibility() {
+        angleBlock.setVisibility(showTaper ? View.GONE : View.VISIBLE);
+        taperBlock.setVisibility(showTaper ? View.VISIBLE : View.GONE);
     }
 
     private void setupListeners() {
