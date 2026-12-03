@@ -149,15 +149,25 @@ public class ThreadPassCalculator {
         // Обычно 2-3 прохода на финальной глубине
         int springPasses = calculateSpringPasses(thread.pitch);
         for (int i = 0; i < springPasses; i++) {
+            int idx = numberOfPasses + i;
+            // Отметка «выполнен» восстанавливается из того же массива, что и
+            // для режущих проходов. Раньше здесь был жёсткий false, из-за
+            // которого каждый пересчёт сбрасывал пружинные проходы: у конечного
+            // диаметра автоотметка и сброс зацикливались — список и прогресс
+            // мерцали каждые 200 мс, а завершить резьбу было невозможно.
+            boolean isCompleted = (idx < completedPasses.length && completedPasses[idx]);
             PassInfo pass = new PassInfo(
-                    numberOfPasses + i + 1,
+                    idx + 1,
                     0,  // Глубина не увеличивается
                     result.totalDepth,
                     result.finalDiameter,
-                    false
+                    isCompleted
             );
             result.passes.add(pass);
             result.totalPasses++;
+            if (isCompleted) {
+                result.completedPasses++;
+            }
         }
 
         return result;
