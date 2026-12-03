@@ -4,7 +4,10 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@color/bg_dark"
-    android:padding="12dp">
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp"
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp">
 
     <!-- Header: Thread Name and Type -->
     <LinearLayout
@@ -12,7 +15,7 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingBottom="8dp">
+        android:paddingBottom="4dp">
 
         <TextView
             android:id="@+id/tv_thread_name"
@@ -55,8 +58,8 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:background="@color/bg_darker"
-        android:padding="10dp"
-        android:layout_marginBottom="8dp">
+        android:padding="8dp"
+        android:layout_marginBottom="4dp">
 
         <!-- Row 1: Pitch and Depth -->
         <LinearLayout
@@ -69,7 +72,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:orientation="vertical"
-                android:padding="4dp">
+                android:padding="2dp">
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -93,7 +96,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:orientation="vertical"
-                android:padding="4dp">
+                android:padding="2dp">
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -117,7 +120,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:orientation="vertical"
-                android:padding="4dp">
+                android:padding="2dp">
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -142,19 +145,20 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_marginTop="4dp">
+            android:layout_marginTop="2dp">
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:orientation="vertical"
-                android:padding="4dp">
+                android:padding="2dp">
 
                 <TextView
+                    android:id="@+id/tv_start_diameter_label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Отверстие"
+                    android:text="Начальный диаметр"
                     android:textColor="@color/text_dim"
                     android:textSize="11sp" />
 
@@ -172,7 +176,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:orientation="vertical"
-                android:padding="4dp">
+                android:padding="2dp">
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -198,8 +202,8 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:padding="4dp"
-        android:layout_marginBottom="4dp">
+        android:padding="2dp"
+        android:layout_marginBottom="2dp">
 
         <TextView
             android:layout_width="wrap_content"
@@ -234,11 +238,11 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:padding="6dp"
+        android:padding="3dp"
         android:background="@color/bg_darker">
 
         <TextView
-            android:layout_width="40dp"
+            android:layout_width="44dp"
             android:layout_height="wrap_content"
             android:text="#"
             android:textColor="@color/text_dim"
@@ -301,7 +305,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:layout_marginTop="8dp">
+        android:layout_marginTop="4dp">
 
         <Button
             android:id="@+id/btn_reset"

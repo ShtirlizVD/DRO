@@ -74,10 +74,14 @@ public class ThreadDatabase {
 
         /**
          * Получить конечный диаметр
+         * Для наружной: внутренний диаметр резьбы (резец уходит вглубь заготовки)
+         * Для внутренней: номинальный (наружный) диаметр — резец идёт от
+         * отверстия наружу, вершина профиля гайки заканчивается на номинале,
+         * то есть конечный диаметр БОЛЬШЕ отверстия.
          */
         public double getFinalDiameter(ThreadType type) {
             if (type == ThreadType.INTERNAL) {
-                return minorDiameterInternal;
+                return majorDiameter;
             } else {
                 return minorDiameter;
             }
@@ -88,8 +92,8 @@ public class ThreadDatabase {
          */
         public double getCuttingDepth(ThreadType type) {
             if (type == ThreadType.INTERNAL) {
-                // Для внутренней: от отверстия до внутреннего диаметра резьбы
-                return (minorDiameterInternal - tapDrillSize) / 2;
+                // Для внутренней: от отверстия под резьбу до номинального диаметра
+                return (majorDiameter - tapDrillSize) / 2;
             } else {
                 // Для наружной: от наружного до внутреннего диаметра
                 return (majorDiameter - minorDiameter) / 2;

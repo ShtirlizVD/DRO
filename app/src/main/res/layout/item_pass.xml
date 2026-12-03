@@ -3,18 +3,18 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
-    android:padding="8dp"
+    android:padding="3dp"
     android:gravity="center_vertical"
     android:background="@drawable/pass_item_selector">
 
     <!-- Pass Number -->
     <com.dro.lathe.StrokeTextView
         android:id="@+id/tv_pass_number"
-        android:layout_width="40dp"
+        android:layout_width="44dp"
         android:layout_height="wrap_content"
         android:text="1"
         android:textColor="@color/text_bright"
-        android:textSize="28sp"
+        android:textSize="32sp"
         android:gravity="center"
         android:includeFontPadding="false" />
 
@@ -26,7 +26,7 @@
         android:layout_weight="1"
         android:text="0.150"
         android:textColor="@color/coord_x"
-        android:textSize="26sp"
+        android:textSize="30sp"
         android:gravity="center"
         android:includeFontPadding="false" />
 
@@ -38,7 +38,7 @@
         android:layout_weight="1"
         android:text="0.150"
         android:textColor="@color/coord_z"
-        android:textSize="26sp"
+        android:textSize="30sp"
         android:gravity="center"
         android:includeFontPadding="false" />
 
@@ -50,7 +50,7 @@
         android:layout_weight="1"
         android:text="9.700"
         android:textColor="@color/coord_d"
-        android:textSize="26sp"
+        android:textSize="30sp"
         android:gravity="center"
         android:includeFontPadding="false" />
 
@@ -58,7 +58,7 @@
     <ImageView
         android:id="@+id/iv_status"
         android:layout_width="60dp"
-        android:layout_height="40dp"
+        android:layout_height="44dp"
         android:gravity="center"
         android:src="@android:drawable/checkbox_off_background" />
 

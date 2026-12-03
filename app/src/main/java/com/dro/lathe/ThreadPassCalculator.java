@@ -253,6 +253,16 @@ public class ThreadPassCalculator {
             depths[i] = Math.round(depths[i] * 1000) / 1000.0;
         }
 
+        // Округление накапливается, и сумма уходит от полной глубины:
+        // тогда последний режущий проход не совпадает с конечным диаметром.
+        // Поэтому последний прирост не округляем, а считаем остатком —
+        // после него суммарная глубина точно равна полной.
+        double sumBeforeLast = 0;
+        for (int i = 0; i < numberOfPasses - 1; i++) {
+            sumBeforeLast += depths[i];
+        }
+        depths[numberOfPasses - 1] = totalDepth - sumBeforeLast;
+
         return depths;
     }
 

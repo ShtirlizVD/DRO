@@ -41,6 +41,7 @@ public class ThreadDetailActivity extends AppCompatActivity {
     private TextView tvPitch;
     private TextView tvDepth;
     private TextView tvPassesCount;
+    private TextView tvStartDiameterLabel;
     private TextView tvStartDiameter;
     private TextView tvFinalDiameter;
     private TextView tvProgressPercent;
@@ -83,6 +84,7 @@ public class ThreadDetailActivity extends AppCompatActivity {
         tvPitch = findViewById(R.id.tv_pitch);
         tvDepth = findViewById(R.id.tv_depth);
         tvPassesCount = findViewById(R.id.tv_passes_count);
+        tvStartDiameterLabel = findViewById(R.id.tv_start_diameter_label);
         tvStartDiameter = findViewById(R.id.tv_start_diameter);
         tvFinalDiameter = findViewById(R.id.tv_final_diameter);
         tvProgressPercent = findViewById(R.id.tv_progress_percent);
@@ -96,7 +98,7 @@ public class ThreadDetailActivity extends AppCompatActivity {
         // Set static values
         tvThreadName.setText(threadInfo.name);
         tvPitch.setText(String.format(Locale.US, "%.3f мм", threadInfo.pitch));
-        tvDepth.setText(String.format(Locale.US, "%.3f мм", threadInfo.threadDepth));
+        // Глубина врезания зависит от типа резьбы — обновляется в updateCalculation()
     }
 
     private void loadProgress() {
@@ -126,8 +128,15 @@ public class ThreadDetailActivity extends AppCompatActivity {
         for (int i = 0; i < completedPasses.length; i++) {
             completedPasses[i] = false;
         }
+        // Убираем только прогресс этой резьбы и этого типа,
+        // чтобы сброс здесь не стирал прогресс остальных резьб
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        prefs.edit().clear().apply();
+        SharedPreferences.Editor editor = prefs.edit();
+        editor.remove(getProgressKey() + "_count");
+        for (int i = 0; i < completedPasses.length; i++) {
+            editor.remove(getProgressKey() + "_" + i);
+        }
+        editor.apply();
     }
 
     private void updateCalculation() {
@@ -136,10 +145,19 @@ public class ThreadDetailActivity extends AppCompatActivity {
 
         // Update UI
         tvPassesCount.setText(String.valueOf(calculation.totalPasses));
+
+        // Наружная резьба начинается с заготовки (начальный диаметр),
+        // внутренняя — с отверстия под резьбу
+        boolean internal = threadType == ThreadDatabase.ThreadType.INTERNAL;
+        tvStartDiameterLabel.setText(internal ? "Отверстие под резьбу" : "Начальный диаметр");
         tvStartDiameter.setText(String.format(Locale.US, "%.3f",
                 calculation.startDiameter));
         tvFinalDiameter.setText(String.format(Locale.US, "%.3f",
                 calculation.finalDiameter));
+
+        // Глубина врезания: наружная — от заготовки до впадины,
+        // внутренняя — от отверстия до номинала (сумма всех приростов)
+        tvDepth.setText(String.format(Locale.US, "%.3f мм", calculation.totalDepth));
 
         // Update progress
         int progress = (int) calculation.getProgressPercent();
