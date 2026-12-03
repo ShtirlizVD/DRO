@@ -21,6 +21,7 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -40,6 +41,11 @@ public class ThreadDetailActivity extends AppCompatActivity {
     private boolean[] completedPasses;
 
     private static final long LIVE_UPDATE_MS = 200; // период опроса живых координат
+
+    // «Очень близко» к целевому диаметру прохода (мм): порог автоотметки
+    // выполненных проходов по живому показанию оси D
+    private static final double AUTO_COMPLETE_EPS = 0.02;
+    private boolean inAutoComplete = false;
 
     private StrokeTextView tvHeaderName;
     private StrokeTextView tvHeaderPasses;
@@ -225,6 +231,9 @@ public class ThreadDetailActivity extends AppCompatActivity {
 
             // Toggle completion
             pass.isCompleted = !pass.isCompleted;
+            // calculate() читает отметки из массива completedPasses:
+            // без синхронизации updateCalculation() откатит переключение
+            completedPasses[position] = pass.isCompleted;
 
             // Update completed passes array
             recalculateProgress();
@@ -260,8 +269,66 @@ public class ThreadDetailActivity extends AppCompatActivity {
             tvZCoordinate.setText("-");
             return;
         }
-        tvCurrentDiameter.setText(String.format(Locale.US, "%.3f", active.getD()));
+        double currentD = active.getD();
+        tvCurrentDiameter.setText(String.format(Locale.US, "%.3f", currentD));
         tvZCoordinate.setText(String.format(Locale.US, "%.3f", active.getZ()));
+
+        // Автоотметка проходов по текущему диаметру D
+        autoCompleteByDiameter(currentD);
+    }
+
+    /**
+     * Автоотметка по живому диаметру D: когда текущий диаметр подходит
+     * вплотную к целевому диаметру прохода, все предыдущие проходы
+     * считаются выполненными. Наружная резьба режется от большего
+     * диаметра к меньшему, внутренняя — от меньшего к большему;
+     * у конечного диаметра резьба считается выполненной целиком.
+     */
+    private void autoCompleteByDiameter(double currentD) {
+        if (inAutoComplete || calculation == null
+                || calculation.passes == null || calculation.passes.isEmpty()) {
+            return;
+        }
+
+        List<ThreadPassCalculator.PassInfo> passes = calculation.passes;
+        boolean descending = calculation.finalDiameter < calculation.startDiameter;
+
+        int markCount = 0;
+        for (int i = 0; i < passes.size(); i++) {
+            if (Math.abs(currentD - passes.get(i).diameterTarget) <= AUTO_COMPLETE_EPS) {
+                // Подошли к цели прохода i — выполнены все предыдущие
+                markCount = i;
+                break;
+            }
+        }
+        // Дошли до конечного диаметра — резьба выполнена полностью
+        double lastDiameter = passes.get(passes.size() - 1).diameterTarget;
+        if (descending ? currentD <= lastDiameter + AUTO_COMPLETE_EPS
+                : currentD >= lastDiameter - AUTO_COMPLETE_EPS) {
+            markCount = passes.size();
+        }
+
+        boolean changed = false;
+        for (int i = 0; i < markCount; i++) {
+            ThreadPassCalculator.PassInfo pass = passes.get(i);
+            if (!pass.isCompleted) {
+                pass.isCompleted = true;
+                // calculate() читает отметки из массива completedPasses
+                completedPasses[i] = true;
+                changed = true;
+            }
+        }
+        if (!changed) return;
+
+        // Защита от рекурсии: updateCalculation() снова вызовет опрос D
+        inAutoComplete = true;
+        try {
+            recalculateProgress();
+            saveProgress();
+            updateCalculation();
+        } finally {
+            inAutoComplete = false;
+        }
     }
 
     /**
