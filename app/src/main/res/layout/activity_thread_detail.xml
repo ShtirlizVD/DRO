@@ -9,9 +9,9 @@
     android:paddingTop="6dp"
     android:paddingBottom="6dp">
 
-    <!-- Заголовок: резьба с шагом, число проходов, глубина проточки, тип резьбы.
-         Проходы и проточка выровнены по нижнему краю обозначения резьбы,
-         размеры подгоняются под экран в ThreadDetailActivity -->
+    <!-- Заголовок: обозначение резьбы с шагом и проточкой в скобках,
+         тип резьбы. Число проходов показано в блоке прогресса; размер
+         текста подгоняется под экран в ThreadDetailActivity -->
     <LinearLayout
         android:id="@+id/header_row"
         android:layout_width="match_parent"
@@ -24,56 +24,15 @@
         android:paddingBottom="4dp"
         android:layout_marginBottom="6dp">
 
-        <FrameLayout
-            android:id="@+id/header_col_name"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1.8"
-            android:layout_gravity="bottom">
-
-            <com.dro.lathe.StrokeTextView
-                android:id="@+id/tv_header_name"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:text="M10 х 1.500мм"
-                android:textColor="@color/text_bright"
-                android:textSize="40sp" />
-        </FrameLayout>
-
-        <FrameLayout
-            android:id="@+id/header_col_passes"
+        <com.dro.lathe.StrokeTextView
+            android:id="@+id/tv_header_name"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_gravity="bottom">
-
-            <com.dro.lathe.StrokeTextView
-                android:id="@+id/tv_header_passes"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:text="14 проходов"
-                android:textColor="@color/coord_d"
-                android:textSize="26sp" />
-        </FrameLayout>
-
-        <FrameLayout
-            android:id="@+id/header_col_depth"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1.3"
-            android:layout_gravity="bottom">
-
-            <com.dro.lathe.StrokeTextView
-                android:id="@+id/tv_header_depth"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:text="0.920 проточка"
-                android:textColor="@color/coord_z"
-                android:textSize="26sp" />
-        </FrameLayout>
+            android:gravity="center"
+            android:text="M10 х 1.500мм (0.920)"
+            android:textColor="@color/text_bright"
+            android:textSize="40sp" />
 
         <!-- Thread Type Toggle -->
         <LinearLayout
@@ -265,10 +224,10 @@
             android:progressBackgroundTint="@color/button_border" />
 
         <TextView
-            android:id="@+id/tv_progress_percent"
+            android:id="@+id/tv_progress_value"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="0%"
+            android:text="0/14"
             android:textColor="@color/coord_x"
             android:textSize="18sp"
             android:textStyle="bold" />

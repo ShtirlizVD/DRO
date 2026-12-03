@@ -48,14 +48,12 @@ public class ThreadDetailActivity extends AppCompatActivity {
     private boolean inAutoComplete = false;
 
     private StrokeTextView tvHeaderName;
-    private StrokeTextView tvHeaderPasses;
-    private StrokeTextView tvHeaderDepth;
     private TextView tvStartDiameterLabel;
     private StrokeTextView tvStartDiameter;
     private StrokeTextView tvFinalDiameter;
     private StrokeTextView tvCurrentDiameter;
     private StrokeTextView tvZCoordinate;
-    private TextView tvProgressPercent;
+    private TextView tvProgressValue;
     private ProgressBar progressBar;
     private ListView passesList;
     private Button btnExternal;
@@ -102,8 +100,6 @@ public class ThreadDetailActivity extends AppCompatActivity {
 
     private void initViews() {
         tvHeaderName = findViewById(R.id.tv_header_name);
-        tvHeaderPasses = findViewById(R.id.tv_header_passes);
-        tvHeaderDepth = findViewById(R.id.tv_header_depth);
         btnExternal = findViewById(R.id.btn_external);
         btnInternal = findViewById(R.id.btn_internal);
         tvStartDiameterLabel = findViewById(R.id.tv_start_diameter_label);
@@ -111,15 +107,11 @@ public class ThreadDetailActivity extends AppCompatActivity {
         tvFinalDiameter = findViewById(R.id.tv_final_diameter);
         tvCurrentDiameter = findViewById(R.id.tv_current_diameter);
         tvZCoordinate = findViewById(R.id.tv_z_coordinate);
-        tvProgressPercent = findViewById(R.id.tv_progress_percent);
+        tvProgressValue = findViewById(R.id.tv_progress_value);
         progressBar = findViewById(R.id.progress_bar);
         passesList = findViewById(R.id.passes_list);
         btnReset = findViewById(R.id.btn_reset);
         btnClose = findViewById(R.id.btn_close);
-
-        // Заголовок: обозначение резьбы с шагом, например «M10 х 1.500мм»
-        tvHeaderName.setText(String.format(Locale.US, "%s х %.3fмм",
-                threadInfo.name, threadInfo.pitch));
     }
 
     private void loadProgress() {
@@ -164,11 +156,9 @@ public class ThreadDetailActivity extends AppCompatActivity {
         calculation = ThreadPassCalculator.calculate(threadInfo, threadType,
                 ThreadPassCalculator.InfeedMethod.RADIAL, completedPasses);
 
-        // Заголовок: число проходов и полная глубина проточки
-        tvHeaderPasses.setText(String.format(Locale.US, "%d %s",
-                calculation.totalPasses, passesWord(calculation.totalPasses)));
-        tvHeaderDepth.setText(String.format(Locale.US, "%.3f проточка",
-                calculation.totalDepth));
+        // Заголовок: обозначение резьбы с шагом и проточкой в скобках
+        tvHeaderName.setText(String.format(Locale.US, "%s х %.3fмм (%.3f)",
+                threadInfo.name, threadInfo.pitch, calculation.totalDepth));
 
         // Наружная резьба начинается с заготовки (наружный диаметр),
         // внутренняя — с отверстия под резьбу (внутренний диаметр)
@@ -182,10 +172,11 @@ public class ThreadDetailActivity extends AppCompatActivity {
         // Живые показания обновятся сразу, не дожидаясь таймера
         updateCurrentReadings();
 
-        // Update progress
+        // Update progress: полоса — по глубине, текст — выполнено/всего проходов
         int progress = (int) calculation.getProgressPercent();
         progressBar.setProgress(progress);
-        tvProgressPercent.setText(String.format(Locale.US, "%d%%", progress));
+        tvProgressValue.setText(String.format(Locale.US, "%d/%d",
+                calculation.completedPasses, calculation.totalPasses));
 
         // Update type buttons
         btnExternal.setSelected(threadType == ThreadDatabase.ThreadType.EXTERNAL);
@@ -397,31 +388,18 @@ public class ThreadDetailActivity extends AppCompatActivity {
     }
 
     /**
-     * Заголовок: сегменты центрированы в колонках, базовые размеры заданы
+     * Заголовок: обозначение резьбы одним текстом, базовый размер задан
      * под широкий экран; на узком пропорционально уменьшаем текст,
      * чтобы он не обрезался.
      */
     private void fitHeader() {
-        TextView[] views = {tvHeaderName, tvHeaderPasses, tvHeaderDepth};
-        View[] columns = {findViewById(R.id.header_col_name),
-                findViewById(R.id.header_col_passes), findViewById(R.id.header_col_depth)};
-        float[] baseSp = {40f, 26f, 26f};
-        if (columns[0].getWidth() <= 0) return;
-
-        for (int i = 0; i < views.length; i++) {
-            views[i].setTextSize(TypedValue.COMPLEX_UNIT_SP, baseSp[i]);
-        }
-
-        float k = 1f;
-        for (int i = 0; i < views.length; i++) {
-            CharSequence t = views[i].getText();
-            float w = views[i].getPaint().measureText(t == null ? "" : t.toString());
-            float avail = columns[i].getWidth() - 4;
-            k = Math.min(k, avail / Math.max(w, 1f));
-        }
-        for (int i = 0; i < views.length; i++) {
-            views[i].setTextSize(TypedValue.COMPLEX_UNIT_SP, baseSp[i] * Math.min(k, 1f));
-        }
+        if (tvHeaderName.getWidth() <= 0) return;
+        tvHeaderName.setTextSize(TypedValue.COMPLEX_UNIT_SP, 40f);
+        CharSequence t = tvHeaderName.getText();
+        float w = tvHeaderName.getPaint().measureText(t == null ? "" : t.toString());
+        float avail = tvHeaderName.getWidth() - 4;
+        float k = Math.min(1f, avail / Math.max(w, 1f));
+        tvHeaderName.setTextSize(TypedValue.COMPLEX_UNIT_SP, 40f * k);
     }
 
     /**
@@ -450,17 +428,6 @@ public class ThreadDetailActivity extends AppCompatActivity {
         for (StrokeTextView v : values) {
             v.setTextSize(TypedValue.COMPLEX_UNIT_SP, 40f * k);
         }
-    }
-
-    /**
-     * Правильная форма слова «проход» для числа проходов
-     */
-    private static String passesWord(int n) {
-        int n10 = n % 10;
-        int n100 = n % 100;
-        if (n10 == 1 && n100 != 11) return "проход";
-        if (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return "прохода";
-        return "проходов";
     }
 
     /**
