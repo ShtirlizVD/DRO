@@ -122,7 +122,8 @@
                 <!-- Start Point Section: X и Z на двух строках, цифры крупные.
                      Всегда ВЫШЕ углов и конусов — при переключении двойным
                      тапом (углы <-> конусы) блок остаётся на месте.
-                     Заголовок мелкий, строго в одну строку. -->
+                     Заголовок tv_start_header НЕ масштабируется автомасштабом
+                     (см. scaleMenuText) — всегда мелкий и в одну строку. -->
                 <LinearLayout
                     android:id="@+id/block_start"
                     android:layout_width="match_parent"
@@ -133,6 +134,7 @@
                     android:padding="2dp">
 
                     <TextView
+                        android:id="@+id/tv_start_header"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/start_point"

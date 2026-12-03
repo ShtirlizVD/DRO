@@ -295,6 +295,12 @@ public class AngleActivity extends AppCompatActivity {
     /** Рекурсивно увеличить текст (кроме кнопок) в scale раз внутри root */
     private void scaleMenuText(View root, float scale) {
         if (root instanceof Button) return; // кнопки фиксированной высоты — не трогаем
+        if (root instanceof TextView && root.getId() == R.id.tv_start_header) {
+            // заголовок «Начальная точка» не растёт вместе с карточкой:
+            // иначе он делается шире панели и с maxLines=1 остаётся
+            // только первое слово. Всегда мелкий — всегда в одну строку.
+            return;
+        }
         if (root instanceof TextView) {
             TextView tv = (TextView) root;
             tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, tv.getTextSize() * scale);

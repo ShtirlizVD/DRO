@@ -62,7 +62,8 @@
                     android:text="000.000"
                     android:textSize="110sp"
                     android:textStyle="bold"
-                    android:gravity="center"
+                    android:gravity="end"
+                    android:paddingEnd="@dimen/edge_padding"
                     android:includeFontPadding="false" />
 
                 <androidx.cardview.widget.CardView
@@ -114,7 +115,8 @@
                     android:text="000.000"
                     android:textSize="110sp"
                     android:textStyle="bold"
-                    android:gravity="center"
+                    android:gravity="end"
+                    android:paddingEnd="@dimen/edge_padding"
                     android:includeFontPadding="false" />
 
                 <androidx.cardview.widget.CardView
@@ -172,7 +174,8 @@
                     android:text="000.000"
                     android:textSize="110sp"
                     android:textStyle="bold"
-                    android:gravity="center"
+                    android:gravity="end"
+                    android:paddingEnd="@dimen/edge_padding"
                     android:includeFontPadding="false" />
 
                 <androidx.cardview.widget.CardView
@@ -224,7 +227,8 @@
                     android:text="000.000"
                     android:textSize="110sp"
                     android:textStyle="bold"
-                    android:gravity="center"
+                    android:gravity="end"
+                    android:paddingEnd="@dimen/edge_padding"
                     android:includeFontPadding="false" />
 
                 <androidx.cardview.widget.CardView
