@@ -308,6 +308,7 @@
                         android:textColor="@color/coord_x"
                         android:textSize="34sp"
                         android:gravity="end"
+                        android:paddingEnd="@dimen/edge_padding"
                         android:longClickable="true" />
                 </LinearLayout>
 
@@ -334,6 +335,7 @@
                         android:textColor="@color/coord_z"
                         android:textSize="34sp"
                         android:gravity="end"
+                        android:paddingEnd="@dimen/edge_padding"
                         android:longClickable="true" />
                 </LinearLayout>
             </LinearLayout>

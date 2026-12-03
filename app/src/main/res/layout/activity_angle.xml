@@ -10,10 +10,13 @@
          Блоки меню лежат в ScrollView (высота экрана может быть меньше их суммы),
          кнопка "Закрыть" всегда прижата к низу и не прокручивается.
          Приоритет — крупные координаты X/Z сверху: маленькая цветная буква +
-         большие цифры на всю ширину панели. Размер координат и ширину панели
-         задаёт бакет по ширине экрана (values-sw480dp / values-sw720dp),
-         размеры вторичных блоков — бакеты по высоте (values-h480dp ...
-         values-h740dp). Остаток высоты добирает автомасштаб в AngleActivity.
+         большие цифры на всю ширину панели. Ниже — точка старта: всегда на
+         одном и том же месте, ВЫШЕ углов и конусов, чтобы при переключении
+         (двойной тап) ничего не прыгало вверх-вниз. Замыкают углы ИЛИ конусы.
+         Размер координат и ширину панели задаёт бакет по ширине экрана
+         (values-sw480dp / values-sw720dp), размеры вторичных блоков — бакеты
+         по высоте (values-h480dp ... values-h740dp). Остаток высоты добирает
+         автомасштаб в AngleActivity.
 
          Показывается ТОЛЬКО ОДНО: углы ИЛИ конусы — двойной тап по боковому
          меню переключает (AngleActivity), выбор запоминается. -->
@@ -63,6 +66,7 @@
                             android:textColor="@color/coord_x"
                             android:textSize="@dimen/angle_pos_letter_text_size"
                             android:textStyle="bold"
+                            android:paddingStart="@dimen/edge_padding"
                             android:includeFontPadding="false" />
 
                         <TextView
@@ -74,6 +78,7 @@
                             android:textColor="@color/text_bright"
                             android:textSize="@dimen/angle_pos_text_size"
                             android:textStyle="bold"
+                            android:paddingEnd="@dimen/edge_padding"
                             android:includeFontPadding="false"
                             android:lineSpacingMultiplier="0.9"
                             android:textAlignment="textEnd"
@@ -94,6 +99,7 @@
                             android:textColor="@color/coord_z"
                             android:textSize="@dimen/angle_pos_letter_text_size"
                             android:textStyle="bold"
+                            android:paddingStart="@dimen/edge_padding"
                             android:includeFontPadding="false" />
 
                         <TextView
@@ -105,11 +111,109 @@
                             android:textColor="@color/text_bright"
                             android:textSize="@dimen/angle_pos_text_size"
                             android:textStyle="bold"
+                            android:paddingEnd="@dimen/edge_padding"
                             android:includeFontPadding="false"
                             android:lineSpacingMultiplier="0.9"
                             android:textAlignment="textEnd"
                             android:gravity="end" />
                     </LinearLayout>
+                </LinearLayout>
+
+                <!-- Start Point Section: X и Z на двух строках, цифры крупные.
+                     Всегда ВЫШЕ углов и конусов — при переключении двойным
+                     тапом (углы <-> конусы) блок остаётся на месте.
+                     Заголовок мелкий, строго в одну строку. -->
+                <LinearLayout
+                    android:id="@+id/block_start"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/angle_block_margin"
+                    android:background="@color/bg_darker"
+                    android:orientation="vertical"
+                    android:padding="2dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/start_point"
+                        android:textColor="#4CAF50"
+                        android:textSize="@dimen/angle_start_header_text_size"
+                        android:textStyle="bold"
+                        android:gravity="center"
+                        android:maxLines="1"
+                        android:includeFontPadding="false" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="1dp"
+                        android:gravity="center_vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="6dp"
+                            android:paddingStart="@dimen/edge_padding"
+                            android:text="@string/coord_x"
+                            android:textColor="@color/coord_x"
+                            android:textStyle="bold"
+                            android:textSize="@dimen/angle_start_value_text_size"
+                            android:includeFontPadding="false" />
+
+                        <TextView
+                            android:id="@+id/tv_start_x"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="—"
+                            android:textColor="@color/text_bright"
+                            android:textSize="@dimen/angle_start_value_text_size"
+                            android:gravity="end"
+                            android:paddingEnd="@dimen/edge_padding"
+                            android:includeFontPadding="false" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="1dp"
+                        android:gravity="center_vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="6dp"
+                            android:paddingStart="@dimen/edge_padding"
+                            android:text="@string/coord_z"
+                            android:textColor="@color/coord_z"
+                            android:textStyle="bold"
+                            android:textSize="@dimen/angle_start_value_text_size"
+                            android:includeFontPadding="false" />
+
+                        <TextView
+                            android:id="@+id/tv_start_z"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="—"
+                            android:textColor="@color/text_bright"
+                            android:textSize="@dimen/angle_start_value_text_size"
+                            android:gravity="end"
+                            android:paddingEnd="@dimen/edge_padding"
+                            android:includeFontPadding="false" />
+                    </LinearLayout>
+
+                    <Button
+                        android:id="@+id/btn_set_start"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/angle_btn_height"
+                        android:minHeight="0dp"
+                        android:minWidth="0dp"
+                        android:layout_marginTop="1dp"
+                        android:background="@drawable/button_tool"
+                        android:text="Установить точку"
+                        android:textColor="@color/text_bright"
+                        android:textSize="@dimen/angle_btn_text_size" />
                 </LinearLayout>
 
                 <!-- Angle Results (двойной тап — переключить на конусы) -->
@@ -176,95 +280,6 @@
                             android:includeFontPadding="false"
                             android:lineSpacingMultiplier="0.9" />
                     </LinearLayout>
-                </LinearLayout>
-
-                <!-- Start Point Section: X и Z на двух строках, цифры крупные -->
-                <LinearLayout
-                    android:id="@+id/block_start"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/angle_block_margin"
-                    android:background="@color/bg_darker"
-                    android:orientation="vertical"
-                    android:padding="2dp">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/start_point"
-                        android:textColor="#4CAF50"
-                        android:textSize="@dimen/angle_start_header_text_size"
-                        android:textStyle="bold"
-                        android:gravity="center"
-                        android:includeFontPadding="false" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="1dp"
-                        android:gravity="center_vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginEnd="6dp"
-                            android:text="@string/coord_x"
-                            android:textColor="@color/coord_x"
-                            android:textStyle="bold"
-                            android:textSize="@dimen/angle_start_value_text_size"
-                            android:includeFontPadding="false" />
-
-                        <TextView
-                            android:id="@+id/tv_start_x"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="—"
-                            android:textColor="@color/text_bright"
-                            android:textSize="@dimen/angle_start_value_text_size"
-                            android:gravity="end"
-                            android:includeFontPadding="false" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="1dp"
-                        android:gravity="center_vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginEnd="6dp"
-                            android:text="@string/coord_z"
-                            android:textColor="@color/coord_z"
-                            android:textStyle="bold"
-                            android:textSize="@dimen/angle_start_value_text_size"
-                            android:includeFontPadding="false" />
-
-                        <TextView
-                            android:id="@+id/tv_start_z"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="—"
-                            android:textColor="@color/text_bright"
-                            android:textSize="@dimen/angle_start_value_text_size"
-                            android:gravity="end"
-                            android:includeFontPadding="false" />
-                    </LinearLayout>
-
-                    <Button
-                        android:id="@+id/btn_set_start"
-                        android:layout_width="match_parent"
-                        android:layout_height="@dimen/angle_btn_height"
-                        android:minHeight="0dp"
-                        android:minWidth="0dp"
-                        android:layout_marginTop="1dp"
-                        android:background="@drawable/button_tool"
-                        android:text="Установить точку"
-                        android:textColor="@color/text_bright"
-                        android:textSize="@dimen/angle_btn_text_size" />
                 </LinearLayout>
 
                 <!-- Taper Results (двойной тап — переключить на углы;

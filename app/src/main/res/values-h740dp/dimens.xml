@@ -5,7 +5,7 @@
          здесь только вторичные блоки. -->
     <dimen name="angle_value_text_size">58sp</dimen>
     <dimen name="angle_label_text_size">20sp</dimen>
-    <dimen name="angle_start_header_text_size">22sp</dimen>
+    <dimen name="angle_start_header_text_size">20sp</dimen>
     <dimen name="angle_start_value_text_size">23sp</dimen>
     <dimen name="angle_btn_text_size">16sp</dimen>
     <dimen name="angle_close_text_size">23sp</dimen>
