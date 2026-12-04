@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Строка канавки: номер, целевые Z и D, живые остатки ΔZ/ΔD -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:padding="3dp"
+    android:layout_marginStart="6dp"
+    android:layout_marginEnd="6dp">
+
+    <com.dro.lathe.StrokeTextView
+        android:id="@+id/tv_ball_num"
+        android:layout_width="44dp"
+        android:layout_height="wrap_content"
+        android:text="1"
+        android:textColor="@color/text_bright"
+        android:textSize="30sp"
+        android:gravity="center"
+        android:includeFontPadding="false" />
+
+    <com.dro.lathe.StrokeTextView
+        android:id="@+id/tv_ball_z"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:text="1.250"
+        android:textColor="@color/coord_z"
+        android:textSize="30sp"
+        android:gravity="center"
+        android:includeFontPadding="false" />
+
+    <com.dro.lathe.StrokeTextView
+        android:id="@+id/tv_ball_d"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:text="39.900"
+        android:textColor="@color/coord_d"
+        android:textSize="30sp"
+        android:gravity="center"
+        android:includeFontPadding="false" />
+
+    <com.dro.lathe.StrokeTextView
+        android:id="@+id/tv_ball_dz"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:text=""
+        android:textColor="@color/text_bright"
+        android:textSize="28sp"
+        android:gravity="center"
+        android:includeFontPadding="false" />
+
+    <com.dro.lathe.StrokeTextView
+        android:id="@+id/tv_ball_dd"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:text=""
+        android:textColor="@color/text_bright"
+        android:textSize="28sp"
+        android:gravity="center"
+        android:includeFontPadding="false" />
+</LinearLayout>

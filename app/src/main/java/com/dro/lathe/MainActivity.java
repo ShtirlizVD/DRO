@@ -601,7 +601,7 @@ public class MainActivity extends AppCompatActivity implements BluetoothService.
         });
         popupView.findViewById(R.id.btn_popup_ball).setOnClickListener(v -> {
             dismissMiscPopup();
-            Toast.makeText(this, "Шар: в разработке", Toast.LENGTH_SHORT).show();
+            startActivity(new Intent(this, BallActivity.class));
         });
 
         // Create PopupWindow - NOT focusable to avoid system bars

@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Шар: слева таблица канавок с живыми остатками, справа живой чертёж -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg_dark"
+    android:padding="8dp">
+
+    <!-- Параметры -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="bottom">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginEnd="10dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Ø шара, мм"
+                android:textColor="@color/text_dim"
+                android:textSize="11sp" />
+
+            <EditText
+                android:id="@+id/et_ball_diameter"
+                android:layout_width="96dp"
+                android:layout_height="44dp"
+                android:inputType="numberDecimal"
+                android:text="40"
+                android:textColor="@color/text_bright"
+                android:textSize="18sp"
+                android:background="@color/button_bg"
+                android:padding="6dp"
+                android:singleLine="true" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginEnd="10dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Ширина резца, мм"
+                android:textColor="@color/text_dim"
+                android:textSize="11sp" />
+
+            <EditText
+                android:id="@+id/et_tool_width"
+                android:layout_width="96dp"
+                android:layout_height="44dp"
+                android:inputType="numberDecimal"
+                android:text="3"
+                android:textColor="@color/text_bright"
+                android:textSize="18sp"
+                android:background="@color/button_bg"
+                android:padding="6dp"
+                android:singleLine="true" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginEnd="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Итераций"
+                android:textColor="@color/text_dim"
+                android:textSize="11sp" />
+
+            <EditText
+                android:id="@+id/et_iterations"
+                android:layout_width="72dp"
+                android:layout_height="44dp"
+                android:inputType="number"
+                android:text="12"
+                android:textColor="@color/text_bright"
+                android:textSize="18sp"
+                android:background="@color/button_bg"
+                android:padding="6dp"
+                android:singleLine="true" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <Button
+            android:id="@+id/btn_ball_start"
+            android:layout_width="110dp"
+            android:layout_height="52dp"
+            android:text="Начать"
+            android:textColor="@color/text_bright"
+            android:textSize="17sp"
+            android:background="@drawable/button_yellow" />
+
+        <Button
+            android:id="@+id/btn_ball_reset"
+            android:layout_width="96dp"
+            android:layout_height="52dp"
+            android:layout_marginStart="6dp"
+            android:text="Сброс"
+            android:textColor="@color/text_bright"
+            android:textSize="17sp"
+            android:background="@drawable/button_menu" />
+
+        <Button
+            android:id="@+id/btn_ball_close"
+            android:layout_width="96dp"
+            android:layout_height="52dp"
+            android:layout_marginStart="6dp"
+            android:text="Закрыть"
+            android:textColor="@color/text_bright"
+            android:textSize="17sp"
+            android:background="@drawable/button_menu" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Z=0 - центр шара, D установите по заготовке. Каждую канавку: подвести Z, врезаться по D до нуля в Δ. Тап по строке - сделать её текущей."
+        android:textColor="@color/text_dim"
+        android:textSize="11sp"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="4dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <!-- Слева: живые показания + таблица канавок -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1.15"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginStart="6dp"
+                android:layout_marginEnd="6dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:gravity="center">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="D текущий"
+                        android:textColor="@color/text_dim"
+                        android:textSize="12sp" />
+
+                    <com.dro.lathe.StrokeTextView
+                        android:id="@+id/tv_live_d"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="0.000"
+                        android:textColor="@color/coord_d"
+                        android:textSize="38sp"
+                        android:textStyle="bold"
+                        android:includeFontPadding="false" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:gravity="center">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Z текущая"
+                        android:textColor="@color/text_dim"
+                        android:textSize="12sp" />
+
+                    <com.dro.lathe.StrokeTextView
+                        android:id="@+id/tv_live_z"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="0.000"
+                        android:textColor="@color/coord_z"
+                        android:textSize="38sp"
+                        android:textStyle="bold"
+                        android:includeFontPadding="false" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Заголовок колонок (ширины совпадают со строкой item_ball_pass) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginStart="6dp"
+                android:layout_marginEnd="6dp"
+                android:layout_marginTop="6dp">
+
+                <TextView
+                    android:layout_width="44dp"
+                    android:layout_height="wrap_content"
+                    android:text="№"
+                    android:textColor="@color/text_dim"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:gravity="center" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Z канавки"
+                    android:textColor="@color/text_dim"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:gravity="center" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="D дна"
+                    android:textColor="@color/text_dim"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:gravity="center" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="ΔZ осталось"
+                    android:textColor="@color/text_dim"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:gravity="center" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="ΔD осталось"
+                    android:textColor="@color/text_dim"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:gravity="center" />
+            </LinearLayout>
+
+            <ListView
+                android:id="@+id/lv_ball_passes"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:divider="@color/bg_darker"
+                android:dividerHeight="2dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginTop="4dp">
+
+                <ProgressBar
+                    android:id="@+id/pb_ball"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:max="100"
+                    android:progress="0" />
+
+                <TextView
+                    android:id="@+id/tv_ball_progress"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0/0"
+                    android:textColor="@color/text_bright"
+                    android:textSize="16sp"
+                    android:layout_marginStart="8dp" />
+
+                <TextView
+                    android:id="@+id/tv_ball_crest"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text=""
+                    android:textColor="@color/text_dim"
+                    android:textSize="12sp"
+                    android:layout_marginStart="10dp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Справа: живой чертёж шара -->
+        <com.dro.lathe.BallView
+            android:id="@+id/ball_view"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp" />
+    </LinearLayout>
+
+</LinearLayout>

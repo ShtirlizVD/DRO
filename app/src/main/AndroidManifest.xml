@@ -70,6 +70,14 @@
             android:label="@string/thread_detail"
             android:theme="@style/Theme.DRO" />
 
+        <activity
+            android:name=".BallActivity"
+            android:exported="false"
+            android:label="Шар"
+            android:screenOrientation="landscape"
+            android:keepScreenOn="true"
+            android:theme="@style/Theme.DRO" />
+
     </application>
 
 </manifest>
