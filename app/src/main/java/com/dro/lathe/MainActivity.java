@@ -171,14 +171,8 @@ public class MainActivity extends AppCompatActivity implements BluetoothService.
         findViewById(R.id.btn_markers).setOnClickListener(v ->
                 startActivity(new Intent(this, MarkerListActivity.class)));
 
-        findViewById(R.id.btn_ball).setOnClickListener(v ->
-                Toast.makeText(this, "Шар: в разработке", Toast.LENGTH_SHORT).show());
-
-        findViewById(R.id.btn_thread).setOnClickListener(v ->
-                startActivity(new Intent(this, ThreadHelperActivity.class)));
-
-        findViewById(R.id.btn_angle).setOnClickListener(v ->
-                startActivity(new Intent(this, AngleActivity.class)));
+        // Разное - попап с Угломером, Помощником резьбы и Шаром
+        findViewById(R.id.btn_misc).setOnClickListener(v -> showMiscPopup(v));
 
         findViewById(R.id.btn_settings).setOnClickListener(v ->
                 startActivity(new Intent(this, SettingsActivity.class)));
@@ -517,6 +511,7 @@ public class MainActivity extends AppCompatActivity implements BluetoothService.
     }
 
     private android.widget.PopupWindow toolPopup;
+    private android.widget.PopupWindow miscPopup;
     
     private void showToolPopup(View anchor) {
         // Dismiss existing popup if showing
@@ -581,6 +576,78 @@ public class MainActivity extends AppCompatActivity implements BluetoothService.
             }
             return false;
         });
+    }
+
+    /**
+     * Меню «Разное» над кнопкой в панели: Угломер, Помощник резьбы, Шар.
+     * Эти три кнопки свёрнуты с панели в попап, чтобы освободить
+     * вертикальное место под список активных засечек.
+     */
+    private void showMiscPopup(View anchor) {
+        // Dismiss existing popup if showing
+        if (miscPopup != null && miscPopup.isShowing()) {
+            miscPopup.dismiss();
+            return;
+        }
+
+        View popupView = LayoutInflater.from(this).inflate(R.layout.popup_misc, null);
+        popupView.findViewById(R.id.btn_popup_angle).setOnClickListener(v -> {
+            dismissMiscPopup();
+            startActivity(new Intent(this, AngleActivity.class));
+        });
+        popupView.findViewById(R.id.btn_popup_thread).setOnClickListener(v -> {
+            dismissMiscPopup();
+            startActivity(new Intent(this, ThreadHelperActivity.class));
+        });
+        popupView.findViewById(R.id.btn_popup_ball).setOnClickListener(v -> {
+            dismissMiscPopup();
+            Toast.makeText(this, "Шар: в разработке", Toast.LENGTH_SHORT).show();
+        });
+
+        // Create PopupWindow - NOT focusable to avoid system bars
+        miscPopup = new android.widget.PopupWindow(
+            popupView,
+            android.view.WindowManager.LayoutParams.WRAP_CONTENT,
+            android.view.WindowManager.LayoutParams.WRAP_CONTENT,
+            false  // NOT focusable - prevents system bars from appearing
+        );
+        miscPopup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        miscPopup.setOutsideTouchable(true);
+        miscPopup.setTouchable(true);
+        miscPopup.setClippingEnabled(false);
+
+        // Measure popup to get its size
+        popupView.measure(
+            android.view.View.MeasureSpec.UNSPECIFIED,
+            android.view.View.MeasureSpec.UNSPECIFIED
+        );
+        int popupWidth = popupView.getMeasuredWidth();
+        int popupHeight = popupView.getMeasuredHeight();
+
+        // Position: right-aligned to the screen edge (как popup_tools),
+        // всплывает над кнопкой «Разное»
+        android.graphics.Point screenSize = new android.graphics.Point();
+        getWindowManager().getDefaultDisplay().getSize(screenSize);
+        int[] anchorPos = new int[2];
+        anchor.getLocationOnScreen(anchorPos);
+        int gap = (int) (8 * getResources().getDisplayMetrics().density);
+        int x = screenSize.x - popupWidth;
+        int y = Math.max(0, anchorPos[1] - popupHeight - gap);
+
+        miscPopup.showAtLocation(anchor, android.view.Gravity.NO_GRAVITY, x, y);
+
+        // Set touch listener on popup to handle clicks
+        popupView.setOnTouchListener((v, event) -> {
+            if (event.getAction() == android.view.MotionEvent.ACTION_OUTSIDE) {
+                miscPopup.dismiss();
+                return true;
+            }
+            return false;
+        });
+    }
+
+    private void dismissMiscPopup() {
+        if (miscPopup != null) miscPopup.dismiss();
     }
 
     private void editToolOffset(int index) {

@@ -387,32 +387,14 @@
                 android:layout_height="0dp"
                 android:layout_weight="1" />
 
-            <!-- Bottom Buttons -->
+            <!-- Bottom Buttons: «Разное» (Угломер / Резьба / Шар в попапе) + Настройки.
+                 Три отдельные кнопки свернуты в одну, чтобы освободить место
+                 под список активных засечек. -->
             <Button
-                android:id="@+id/btn_ball"
+                android:id="@+id/btn_misc"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
-                android:text="Шар"
-                android:textColor="@color/text_bright"
-                android:background="@drawable/button_menu"
-                android:textSize="15sp"
-                android:layout_marginBottom="6dp" />
-
-            <Button
-                android:id="@+id/btn_thread"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:text="@string/thread_helper"
-                android:textColor="@color/text_bright"
-                android:background="@drawable/button_menu"
-                android:textSize="15sp"
-                android:layout_marginBottom="6dp" />
-
-            <Button
-                android:id="@+id/btn_angle"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:text="@string/angle_measurement"
+                android:text="Разное"
                 android:textColor="@color/text_bright"
                 android:background="@drawable/button_menu"
                 android:textSize="15sp"

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Меню «Разное»: Угломер, Помощник резьбы, Шар - инструменты, убранные
+     с боковой панели в попап, чтобы освободить место под засечки.
+     Ширина равна ширине панели (200dp), стиль - как у popup_tools. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="200dp"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/dialog_background"
+    android:padding="4dp">
+
+    <Button
+        android:id="@+id/btn_popup_angle"
+        style="@style/ToolButton"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:layout_margin="2dp"
+        android:text="@string/angle_measurement"
+        android:textSize="20sp"
+        android:textColor="@color/text_bright" />
+
+    <Button
+        android:id="@+id/btn_popup_thread"
+        style="@style/ToolButton"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:layout_margin="2dp"
+        android:text="@string/thread_helper"
+        android:textSize="20sp"
+        android:textColor="@color/text_bright" />
+
+    <Button
+        android:id="@+id/btn_popup_ball"
+        style="@style/ToolButton"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:layout_margin="2dp"
+        android:text="Шар"
+        android:textSize="20sp"
+        android:textColor="@color/text_bright" />
+</LinearLayout>
