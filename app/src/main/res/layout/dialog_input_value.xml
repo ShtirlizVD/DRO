@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="match_parent"
     android:orientation="horizontal"
     android:background="@drawable/dialog_background"
     android:padding="24dp"
     android:gravity="center">
 
-    <!-- ЛЕВАЯ ЧАСТЬ: поле ввода и кнопки -->
+    <!-- ЛЕВАЯ ЧАСТЬ: поле ввода и кнопки (60% ширины) -->
     <LinearLayout
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
+        android:layout_height="match_parent"
+        android:layout_weight="0.6"
         android:orientation="vertical">
 
         <!-- Заголовок -->
@@ -37,12 +37,14 @@
             android:textColor="#FF808080"
             android:textSize="18sp" />
 
-        <!-- Поле ввода - шрифт 82sp; системная клавиатура заблокирована в коде
-             (setShowSoftInputOnFocus(false)), ввод идёт с KeypadView справа -->
+        <!-- Поле ввода - растягивается на всю свободную высоту; системная
+             клавиатура заблокирована в коде (setShowSoftInputOnFocus(false)),
+             ввод идёт с KeypadView справа -->
         <EditText
             android:id="@+id/et_value"
             android:layout_width="match_parent"
-            android:layout_height="140dp"
+            android:layout_height="0dp"
+            android:layout_weight="1"
             android:inputType="numberDecimal|numberSigned"
             android:importantForAutofill="no"
             android:text=""
@@ -61,6 +63,7 @@
 
         <!-- Кнопки: Отмена - ZERO - OK -->
         <LinearLayout
+            android:id="@+id/buttons_row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
@@ -105,12 +108,13 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- ПРАВАЯ ЧАСТЬ: своя клавиатура вместо системной -->
+    <!-- ПРАВАЯ ЧАСТЬ: своя клавиатура вместо системной (40% ширины,
+         растягивается на всю высоту и сама подбирает размер цифр) -->
     <com.dro.lathe.KeypadView
         android:id="@+id/keypad"
-        android:layout_width="300dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="24dp"
-        android:layout_gravity="center_vertical" />
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="0.4"
+        android:layout_marginStart="24dp" />
 
 </LinearLayout>

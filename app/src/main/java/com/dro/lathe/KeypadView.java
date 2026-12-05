@@ -10,19 +10,26 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Экранная цифровая клавиатура для диалога ввода размеров.
  *
  * Заменяет системную клавиатуру: на новых планшетах (H11, Android 13)
  * системная выскакивает неудобная и перекрывает экран. Клавиатура живёт
  * прямо в диалоге справа, ввод идёт в прикреплённый EditText, системная
- * клавиатура заблокирована (inputType="none" + setShowSoftInputOnFocus(false)).
+ * клавиатура заблокирована (setShowSoftInputOnFocus(false)).
  *
- * Раскладка 4x4, кнопки крупные — можно работать в перчатках:
+ * Раскладка 4x4:
  *   7 8 9  <-   (стереть символ, длинное нажатие — очистить всё)
  *   4 5 6  C    (очистить поле)
  *   1 2 3  +/-  (сменить знак)
  *   0(широкая) . OK
+ *
+ * Вид растягивается на всю выданную высоту: строки делят высоту поровну,
+ * а размер цифр подстраивается под фактическую высоту кнопок — на любом
+ * экране клавиатура занимает весь экран, кнопки крупные.
  */
 public class KeypadView extends LinearLayout {
 
@@ -30,6 +37,12 @@ public class KeypadView extends LinearLayout {
     public interface OnOkListener {
         void onOk();
     }
+
+    private static final float TEXT_RATIO = 0.45f;  // высота цифры от высоты кнопки
+    private static final float OK_RATIO = 0.32f;    // «OK» чуть мельче
+
+    private final List<LinearLayout> rows = new ArrayList<>();
+    private final List<Button> keys = new ArrayList<>();
 
     private EditText target;
     private OnOkListener okListener;
@@ -69,26 +82,16 @@ public class KeypadView extends LinearLayout {
         addBottomRow(courier);
     }
 
-    private void addRow(Typeface courier, String... keys) {
-        LinearLayout row = new LinearLayout(getContext());
-        row.setOrientation(HORIZONTAL);
-        LayoutParams rowLp = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
-        if (getChildCount() > 0) {
-            rowLp.topMargin = gap();
-        }
-        row.setLayoutParams(rowLp);
-        for (String key : keys) {
-            row.addView(makeKey(key, courier, 1f, isAction(key)));
+    private void addRow(Typeface courier, String... labels) {
+        LinearLayout row = newRow();
+        for (String label : labels) {
+            row.addView(makeKey(label, courier, 1f, isAction(label)));
         }
         addView(row);
     }
 
     private void addBottomRow(Typeface courier) {
-        LinearLayout row = new LinearLayout(getContext());
-        row.setOrientation(HORIZONTAL);
-        LayoutParams rowLp = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
-        rowLp.topMargin = gap();
-        row.setLayoutParams(rowLp);
+        LinearLayout row = newRow();
         row.addView(makeKey("0", courier, 2f, false));
         row.addView(makeKey(".", courier, 1f, false));
 
@@ -103,6 +106,18 @@ public class KeypadView extends LinearLayout {
         row.addView(ok);
 
         addView(row);
+    }
+
+    private LinearLayout newRow() {
+        LinearLayout row = new LinearLayout(getContext());
+        row.setOrientation(HORIZONTAL);
+        LayoutParams rowLp = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
+        if (!rows.isEmpty()) {
+            rowLp.topMargin = gap();
+        }
+        row.setLayoutParams(rowLp);
+        rows.add(row);
+        return row;
     }
 
     private boolean isAction(String key) {
@@ -125,7 +140,7 @@ public class KeypadView extends LinearLayout {
             // плоские кнопки, без «подъёма» как у Material
             b.setStateListAnimator(null);
         }
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(64), weight);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, weight);
         lp.setMargins(dp(4), 0, dp(4), 0);
         b.setLayoutParams(lp);
         b.setOnClickListener(v -> {
@@ -142,7 +157,40 @@ public class KeypadView extends LinearLayout {
                 return true;
             });
         }
+        keys.add(b);
         return b;
+    }
+
+    /**
+     * Подгонка под фактический размер: строки делят высоту поровну,
+     * цифры и отступы растут вместе с кнопками. Вызывается автоматически
+     * при первом лэйауте и при смене размеров.
+     */
+    @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        if (h <= 0 || rows.isEmpty()) return;
+
+        int gapPx = Math.max(gap(), h / 32);
+        int marginPx = Math.max(dp(4), h / 90);
+        int rowH = (h - paddingTop - paddingBottom - (rows.size() - 1) * gapPx) / rows.size();
+        if (rowH <= 0) return;
+
+        for (int i = 0; i < rows.size(); i++) {
+            LayoutParams rowLp = (LayoutParams) rows.get(i).getLayoutParams();
+            rowLp.height = rowH;
+            rowLp.topMargin = i == 0 ? 0 : gapPx;
+            rows.get(i).setLayoutParams(rowLp);
+        }
+
+        // размер цифр — от фактической высоты кнопки
+        float sp = rowH / getResources().getDisplayMetrics().scaledDensity;
+        for (Button b : keys) {
+            LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) b.getLayoutParams();
+            lp.setMargins(marginPx, 0, marginPx, 0);
+            b.setLayoutParams(lp);
+            b.setTextSize("OK".equals(b.getText().toString()) ? sp * OK_RATIO : sp * TEXT_RATIO);
+        }
     }
 
     /** Нажатие клавиши: правка текста в прикреплённом поле. */

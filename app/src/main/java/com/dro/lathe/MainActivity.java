@@ -751,6 +751,7 @@ public class MainActivity extends AppCompatActivity implements BluetoothService.
         Button btnOk = dialog.findViewById(R.id.btn_ok);
         Button btnCancel = dialog.findViewById(R.id.btn_cancel);
         Button btnZero = dialog.findViewById(R.id.btn_preset_0);
+        LinearLayout buttonsRow = dialog.findViewById(R.id.buttons_row);
         KeypadView keypad = dialog.findViewById(R.id.keypad);
 
         tvTitle.setText(title);
@@ -784,16 +785,42 @@ public class MainActivity extends AppCompatActivity implements BluetoothService.
 
         btnCancel.setOnClickListener(v -> dialog.dismiss());
 
-        // Широкое окно: слева поле ввода и кнопки, справа клавиатура
+        // На весь экран: слева поле ввода и кнопки (60%), справа клавиатура (40%)
         dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
         dialog.show();
+        dialog.getWindow().setLayout(WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.MATCH_PARENT);
 
+        // Масштабируем содержимое под фактический размер экрана
+        // (базовый дизайн 800x420dp — как было на средних планшетах)
         android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
-        int width = Math.min(Math.round(dm.widthPixels * 0.85f),
-                Math.round(800 * dm.density));
-        dialog.getWindow().setLayout(width, WindowManager.LayoutParams.WRAP_CONTENT);
+        float scale = Math.min(
+                (dm.widthPixels - dp(48f)) / (float) dp(800f),
+                (dm.heightPixels - dp(48f)) / (float) dp(420f));
+        tvTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 28f * scale);
+        tvCurrentValue.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 18f * scale);
+        etValue.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 82f * scale);
+        scaleButton(btnCancel, 20f, 0f, 64f, scale);
+        scaleButton(btnZero, 18f, 100f, 64f, scale);
+        scaleButton(btnOk, 22f, 0f, 64f, scale);
+        LinearLayout.LayoutParams rowLp = (LinearLayout.LayoutParams) buttonsRow.getLayoutParams();
+        rowLp.topMargin = dp(20f * scale);
+        buttonsRow.setLayoutParams(rowLp);
 
         etValue.requestFocus();
+    }
+
+    /** Кнопка в диалоге: текст и высота растут вместе с экраном. */
+    private void scaleButton(Button b, float textSp, float widthDp, float heightDp, float scale) {
+        b.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, textSp * scale);
+        LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) b.getLayoutParams();
+        if (widthDp > 0) lp.width = dp(widthDp * scale);
+        lp.height = dp(heightDp * scale);
+        b.setLayoutParams(lp);
+    }
+
+    private int dp(float v) {
+        return Math.round(v * getResources().getDisplayMetrics().density);
     }
 
     private interface InputCallback {
