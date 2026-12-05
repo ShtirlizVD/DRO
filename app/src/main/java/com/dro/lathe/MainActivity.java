@@ -741,22 +741,30 @@ public class MainActivity extends AppCompatActivity implements BluetoothService.
     private void showInputDialog(String title, double currentValue, InputCallback callback) {
         Dialog dialog = new Dialog(this, android.R.style.Theme_Translucent_NoTitleBar);
         dialog.setContentView(R.layout.dialog_input_value);
-        
+
         // Прозрачный фон окна - убирает голубую полосу!
         dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-        
+
         TextView tvTitle = dialog.findViewById(R.id.dialog_title);
         TextView tvCurrentValue = dialog.findViewById(R.id.tv_current_value);
         EditText etValue = dialog.findViewById(R.id.et_value);
         Button btnOk = dialog.findViewById(R.id.btn_ok);
         Button btnCancel = dialog.findViewById(R.id.btn_cancel);
         Button btnZero = dialog.findViewById(R.id.btn_preset_0);
-        
+        KeypadView keypad = dialog.findViewById(R.id.keypad);
+
         tvTitle.setText(title);
         tvCurrentValue.setText("Было: " + String.format(Locale.US, "%.3f", currentValue));
         etValue.setText("");
         etValue.setHint("0.000");
-        
+
+        // Системная клавиатура не нужна: ввод со своей клавиатуры справа
+        if (Build.VERSION.SDK_INT >= 21) {
+            etValue.setShowSoftInputOnFocus(false);
+        }
+        keypad.attachTo(etValue);
+        keypad.setOnOkListener(btnOk::performClick);
+
         // Кнопка 0 - обнуляет поле
         btnZero.setOnClickListener(v -> {
             etValue.setText("0");
@@ -773,12 +781,18 @@ public class MainActivity extends AppCompatActivity implements BluetoothService.
             }
             dialog.dismiss();
         });
-        
+
         btnCancel.setOnClickListener(v -> dialog.dismiss());
-        
-        dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
+
+        // Широкое окно: слева поле ввода и кнопки, справа клавиатура
+        dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
         dialog.show();
-        
+
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        int width = Math.min(Math.round(dm.widthPixels * 0.85f),
+                Math.round(800 * dm.density));
+        dialog.getWindow().setLayout(width, WindowManager.LayoutParams.WRAP_CONTENT);
+
         etValue.requestFocus();
     }
 
