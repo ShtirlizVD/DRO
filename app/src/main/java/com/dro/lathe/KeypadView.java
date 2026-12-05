@@ -173,7 +173,7 @@ public class KeypadView extends LinearLayout {
 
         int gapPx = Math.max(gap(), h / 32);
         int marginPx = Math.max(dp(4), h / 90);
-        int rowH = (h - paddingTop - paddingBottom - (rows.size() - 1) * gapPx) / rows.size();
+        int rowH = (h - getPaddingTop() - getPaddingBottom() - (rows.size() - 1) * gapPx) / rows.size();
         if (rowH <= 0) return;
 
         for (int i = 0; i < rows.size(); i++) {
