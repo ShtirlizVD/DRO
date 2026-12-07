@@ -75,7 +75,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Итераций"
+                android:text="Итераций на сторону"
                 android:textColor="@color/text_dim"
                 android:textSize="11sp" />
 
@@ -130,7 +130,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Z=0 - центр шара, D установите по заготовке. Каждую канавку: подвести Z, врезаться по D до нуля в Δ. Тап по строке - сделать её текущей."
+        android:text="Z=0 - центр шара, D - по заготовке. Сначала канавки к торцу (Z+), затем к шпинделю (Z-), в конце стержни у вершинок - вручную. Каждую канавку: подвести Z, врезаться по D до нуля в Δ. Тап по строке - сделать её текущей."
         android:textColor="@color/text_dim"
         android:textSize="11sp"
         android:layout_marginTop="4dp"

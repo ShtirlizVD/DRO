@@ -9,7 +9,7 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
+import android.widget.BaseAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ListView;
@@ -19,21 +19,24 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
 /**
  * Шар: точение шаровой поверхности отрезным резцом по канавкам.
  *
- * Слева - таблица канавок: целевые Z и D, живые остатки «сколько осталось
- * докрутить» (ΔZ, ΔD - уводить в ноль). Когда обе дельты у текущей
- * канавки зажаты в допуске, она отмечается выполненной и текущей
- * становится следующая. Справа - живой чертёж (BallView): канавка
- * прорезается на нём по фактическому положению резца.
+ * Слева - таблица канавок по сторонам (к торцу и к шпинделю): целевые Z
+ * и D, живые остатки «сколько осталось докрутить» (ΔZ, ΔD - уводить в
+ * ноль). Когда обе дельты у текущей канавки зажаты в допуске, она
+ * отмечается выполненной и текущей становится следующая. Справа - живой
+ * чертёж (BallView): крупно показана только та четверть шара, которая
+ * точится сейчас, канавка «прорезается» на чертеже прямо во время
+ * врезания.
  *
  * Координаты: Z = 0 - плоскость центра шара, D установлен по заготовке.
- * Прогресс сохраняется по ключу параметров, параметры - последние
- * введённые.
+ * Сторона к торцу (Z+) точится первой, затем к шпинделю (Z-). Прогресс
+ * сохраняется по ключу параметров, параметры - последние введённые.
  */
 public class BallActivity extends AppCompatActivity {
 
@@ -104,8 +107,10 @@ public class BallActivity extends AppCompatActivity {
 
         // Тап по строке - сделать канавку текущей (отметки не стираются)
         passesList.setOnItemClickListener((parent, view, position, id) -> {
-            if (model == null || position >= model.grooves.size()) return;
-            current = position;
+            if (model == null || adapter == null) return;
+            Object row = adapter.getItem(position);
+            if (!(row instanceof BallPassCalculator.GrooveInfo)) return;
+            current = ((BallPassCalculator.GrooveInfo) row).index - 1;
             finishAnnounced = false;
             refreshUi();
         });
@@ -130,7 +135,7 @@ public class BallActivity extends AppCompatActivity {
             return;
         }
         if (n < 2 || n > 99) {
-            toast("Итераций - от 2 до 99");
+            toast("Итераций на сторону - от 2 до 99");
             return;
         }
 
@@ -140,14 +145,18 @@ public class BallActivity extends AppCompatActivity {
         current = firstIncomplete();
         finishAnnounced = allDone();
 
-        adapter = new PassAdapter(model.grooves);
+        adapter = new PassAdapter();
         passesList.setAdapter(adapter);
-        passesList.setSelection(Math.max(0, current - 1));
+        passesList.setSelection(adapter.rowOf(current));
         refreshUi();
-        if (model.grooves.size() < model.requestedGrooves) {
+        int faceCount = 0;
+        for (BallPassCalculator.GrooveInfo g : model.grooves) {
+            if (g.side == BallPassCalculator.SIDE_FACE) faceCount++;
+        }
+        if (faceCount < model.requestedGrooves) {
             toast(String.format(Locale.US,
-                    "Из %d итераций рабочих канавок %d (у экватора съём ~0)",
-                    model.requestedGrooves, model.grooves.size()));
+                    "Из %d итераций на сторону рабочих канавок %d (у экватора съём ~0)",
+                    model.requestedGrooves, faceCount));
         }
     }
 
@@ -164,9 +173,9 @@ public class BallActivity extends AppCompatActivity {
         completed = loadProgress(model.progressKey());
         current = firstIncomplete();
         finishAnnounced = allDone();
-        adapter = new PassAdapter(model.grooves);
+        adapter = new PassAdapter();
         passesList.setAdapter(adapter);
-        passesList.setSelection(Math.max(0, current - 1));
+        passesList.setSelection(adapter.rowOf(current));
         refreshUi();
     }
 
@@ -275,13 +284,13 @@ public class BallActivity extends AppCompatActivity {
         completed[current] = true;
         saveProgress();
         current++;
-        passesList.setSelection(Math.max(0, Math.min(current, model.grooves.size() - 1)));
+        passesList.setSelection(adapter.rowOf(current));
 
         if (current >= model.grooves.size() && !finishAnnounced) {
             finishAnnounced = true;
             toast(String.format(Locale.US,
-                    "Все канавки подрезаны. Стержень у вершинки Ø %.1f мм - снять вручную",
-                    model.tipStubDiameter));
+                    "Обе стороны подрезаны. Стержни у вершинок Ø %.1f мм - снять вручную",
+                    model.stubDiameter));
         }
     }
 
@@ -305,8 +314,8 @@ public class BallActivity extends AppCompatActivity {
         if (adapter != null) adapter.notifyDataSetChanged();
         if (model != null) {
             tvCrest.setText(String.format(Locale.US,
-                    "на чистовую ≤ %.2f мм, стержень у вершинки Ø %.1f мм",
-                    model.crestMax, model.tipStubDiameter));
+                    "на чистовую ≤ %.2f мм, стержни у вершинок Ø %.1f мм",
+                    model.crestMax, model.stubDiameter));
             updateProgressUi();
         }
         ballView.update(model, completed, current, liveZ, liveD);
@@ -314,20 +323,96 @@ public class BallActivity extends AppCompatActivity {
 
     // --- адаптер таблицы ---
 
-    private class PassAdapter extends ArrayAdapter<BallPassCalculator.GrooveInfo> {
+    /**
+     * Строки таблицы: заголовок «К торцу (Z+)», его канавки, затем
+     * «К шпинделю (Z-)» и его канавки. Внутри каждой стороны канавки
+     * нумеруются заново - так с ними и работают у станка.
+     */
+    private class PassAdapter extends BaseAdapter {
 
-        PassAdapter(List<BallPassCalculator.GrooveInfo> grooves) {
-            super(BallActivity.this, R.layout.item_ball_pass, grooves);
+        private static final int TYPE_HEADER = 0;
+        private static final int TYPE_GROOVE = 1;
+
+        private final List<Object> rows = new ArrayList<>();
+        private final int[] sideNumbers; // номер канавки внутри стороны
+
+        PassAdapter() {
+            sideNumbers = new int[model.grooves.size()];
+            int[] perSide = new int[2];
+            int lastSide = -1;
+            for (BallPassCalculator.GrooveInfo g : model.grooves) {
+                if (g.side != lastSide) {
+                    rows.add(g.side == BallPassCalculator.SIDE_FACE
+                            ? "К торцу (Z+)" : "К шпинделю (Z-)");
+                    lastSide = g.side;
+                }
+                rows.add(g);
+                sideNumbers[g.index - 1] = ++perSide[g.side];
+            }
+        }
+
+        /** Позиция строки канавки с данным индексом в model.grooves. */
+        int rowOf(int grooveIndex) {
+            int seen = -1;
+            for (int i = 0; i < rows.size(); i++) {
+                if (rows.get(i) instanceof BallPassCalculator.GrooveInfo) {
+                    seen++;
+                    if (seen == grooveIndex) return i;
+                }
+            }
+            return Math.max(0, rows.size() - 1);
+        }
+
+        @Override
+        public int getCount() {
+            return rows.size();
+        }
+
+        @Override
+        public Object getItem(int position) {
+            return rows.get(position);
+        }
+
+        @Override
+        public long getItemId(int position) {
+            return position;
+        }
+
+        @Override
+        public int getViewTypeCount() {
+            return 2;
+        }
+
+        @Override
+        public int getItemViewType(int position) {
+            return rows.get(position) instanceof BallPassCalculator.GrooveInfo
+                    ? TYPE_GROOVE : TYPE_HEADER;
+        }
+
+        @Override
+        public boolean isEnabled(int position) {
+            return rows.get(position) instanceof BallPassCalculator.GrooveInfo;
         }
 
         @Override
         public View getView(int position, View convertView, ViewGroup parent) {
-            if (convertView == null) {
-                convertView = LayoutInflater.from(getContext())
-                        .inflate(R.layout.item_ball_pass, parent, false);
+            Object row = rows.get(position);
+            if (row instanceof String) {
+                if (convertView == null) {
+                    convertView = LayoutInflater.from(BallActivity.this)
+                            .inflate(R.layout.item_ball_side_header, parent, false);
+                }
+                ((TextView) convertView.findViewById(R.id.tv_ball_side_header))
+                        .setText((String) row);
+                return convertView;
             }
 
-            BallPassCalculator.GrooveInfo g = getItem(position);
+            BallPassCalculator.GrooveInfo g = (BallPassCalculator.GrooveInfo) row;
+
+            if (convertView == null) {
+                convertView = LayoutInflater.from(BallActivity.this)
+                        .inflate(R.layout.item_ball_pass, parent, false);
+            }
 
             StrokeTextView tvNum = convertView.findViewById(R.id.tv_ball_num);
             StrokeTextView tvZ = convertView.findViewById(R.id.tv_ball_z);
@@ -335,12 +420,12 @@ public class BallActivity extends AppCompatActivity {
             StrokeTextView tvDz = convertView.findViewById(R.id.tv_ball_dz);
             StrokeTextView tvDd = convertView.findViewById(R.id.tv_ball_dd);
 
-            tvNum.setText(String.valueOf(g.index));
-            tvZ.setText(String.format(Locale.US, "%.3f", g.zCenter));
+            tvNum.setText(String.valueOf(sideNumbers[g.index - 1]));
+            tvZ.setText(String.format(Locale.US, "%+.3f", g.zCenter));
             tvD.setText(String.format(Locale.US, "%.3f", g.targetD));
 
             // Остатки считаются только для текущей канавки - её и уводим в ноль
-            boolean isCurrent = position == current;
+            boolean isCurrent = g.index - 1 == current;
             tvDz.setText(isCurrent && !Double.isNaN(liveZ)
                     ? String.format(Locale.US, "%+.3f", g.zCenter - liveZ) : "");
             tvDd.setText(isCurrent && !Double.isNaN(liveD)
@@ -354,7 +439,7 @@ public class BallActivity extends AppCompatActivity {
                 v.setStrokeColor(strokeColor);
             }
 
-            boolean done = position < completed.length && completed[position];
+            boolean done = g.index - 1 < completed.length && completed[g.index - 1];
             int bgColor;
             if (isCurrent) {
                 bgColor = getResources().getColor(R.color.pass_current);
