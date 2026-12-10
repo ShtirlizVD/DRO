@@ -4,8 +4,7 @@
     android:layout_height="match_parent"
     android:orientation="horizontal"
     android:background="@drawable/dialog_background"
-    android:padding="24dp"
-    android:gravity="center">
+    android:padding="24dp">
 
     <!-- ЛЕВАЯ ЧАСТЬ: поле ввода и кнопки (60% ширины) -->
     <LinearLayout

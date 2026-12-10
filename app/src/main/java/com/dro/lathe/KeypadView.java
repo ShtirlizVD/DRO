@@ -27,9 +27,12 @@ import java.util.List;
  *   1 2 3  +/-  (сменить знак)
  *   0(широкая) . OK
  *
- * Вид растягивается на всю выданную высоту: строки делят высоту поровну,
- * а размер цифр подстраивается под фактическую высоту кнопок — на любом
- * экране клавиатура занимает весь экран, кнопки крупные.
+ * Геометрия задаётся весами и НЕ пересчитывается потом: строки — 0dp +
+ * weight, клавиши — 0dp + weight по ширине и match_parent по высоте.
+ * Поэтому клавиши заполняют всю область клавиатуры при любом порядке
+ * лэйаут-проходов и никуда не съезжают — где бы вид ни оказался, сетка
+ * растянута на него. По фактическому размеру подбирается только размер
+ * цифр.
  */
 public class KeypadView extends LinearLayout {
 
@@ -42,7 +45,10 @@ public class KeypadView extends LinearLayout {
     private static final float TEXT_RATIO_W = 0.75f; // ширина цифры от ширины клавиши
     private static final float OK_RATIO = 0.62f;    // «OK» чуть мельче цифр
 
-    private final List<LinearLayout> rows = new ArrayList<>();
+    private static final float GAP_DP = 6;    // шов между рядами
+    private static final float MARGIN_DP = 2; // шов между клавишами
+    private static final int ROW_COUNT = 4;
+
     private final List<Button> keys = new ArrayList<>();
 
     private EditText target;
@@ -112,12 +118,13 @@ public class KeypadView extends LinearLayout {
     private LinearLayout newRow() {
         LinearLayout row = new LinearLayout(getContext());
         row.setOrientation(HORIZONTAL);
-        LayoutParams rowLp = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
-        if (!rows.isEmpty()) {
-            rowLp.topMargin = gap();
+        // 0dp + weight: ряды делят высоту клавиатуры поровну СРАЗУ,
+        // при любом проходе измерения — фиксировать размеры потом не надо
+        LayoutParams rowLp = new LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f);
+        if (getChildCount() > 0) {
+            rowLp.topMargin = dp(GAP_DP); // тонкий шов между рядами
         }
         row.setLayoutParams(rowLp);
-        rows.add(row);
         return row;
     }
 
@@ -142,7 +149,7 @@ public class KeypadView extends LinearLayout {
             b.setStateListAnimator(null);
         }
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, weight);
-        lp.setMargins(dp(4), 0, dp(4), 0);
+        lp.setMargins(dp(MARGIN_DP), 0, dp(MARGIN_DP), 0);
         b.setLayoutParams(lp);
         b.setOnClickListener(v -> {
             v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
@@ -163,29 +170,21 @@ public class KeypadView extends LinearLayout {
     }
 
     /**
-     * Подгонка под фактический размер: строки делят высоту поровну,
-     * швы между клавишами тонкие — клавиши занимают всю область
-     * клавиатуры, а не «островки» с полями. Размер цифр — от высоты
-     * ряда и ширины клавиши: крупно, но не вылезает. Вызывается
-     * автоматически при первом лэйауте и при смене размеров.
+     * Геометрию (высоты рядов, ширины клавиш) задают веса — трогать её
+     * здесь не нужно. По фактическому размеру подбирается только размер
+     * цифр: от высоты ряда и ширины клавиши — крупно, но не вылезает.
+     * Вызывается при первом лэйауте и при смене размеров.
      */
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
-        if (h <= 0 || rows.isEmpty()) return;
+        if (h <= 0 || keys.isEmpty()) return;
 
-        // Тонкие швы: не разрастаются с высотой, кнопки крупнее
-        int gapPx = Math.max(dp(4), Math.min(dp(8), h / 48));
-        int marginPx = dp(2);
-        int rowH = (h - getPaddingTop() - getPaddingBottom() - (rows.size() - 1) * gapPx) / rows.size();
+        int gapPx = dp(GAP_DP);
+        int marginPx = dp(MARGIN_DP);
+        int rowH = (h - getPaddingTop() - getPaddingBottom()
+                - (ROW_COUNT - 1) * gapPx) / ROW_COUNT;
         if (rowH <= 0) return;
-
-        for (int i = 0; i < rows.size(); i++) {
-            LayoutParams rowLp = (LayoutParams) rows.get(i).getLayoutParams();
-            rowLp.height = rowH;
-            rowLp.topMargin = i == 0 ? 0 : gapPx;
-            rows.get(i).setLayoutParams(rowLp);
-        }
 
         // Обычная клавиша — четверть ширины минус швы; «0» — вдвое шире
         float keyW = Math.max(1f, (w - 8f * marginPx) / 4f);
@@ -193,11 +192,12 @@ public class KeypadView extends LinearLayout {
         float okPx = digitPx * OK_RATIO;
         float floorPx = px(14f); // на крошечных площадках — хотя бы читаемо
         for (Button b : keys) {
-            LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) b.getLayoutParams();
-            lp.setMargins(marginPx, 0, marginPx, 0);
-            b.setLayoutParams(lp);
-            b.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
-                    Math.max(floorPx, "OK".equals(b.getText().toString()) ? okPx : digitPx));
+            float want = Math.max(floorPx,
+                    "OK".equals(b.getText().toString()) ? okPx : digitPx);
+            // меняем только если реально изменилось — без лишних перелайаутов
+            if (Math.abs(b.getTextSize() - want) > 0.5f) {
+                b.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, want);
+            }
         }
     }
 
@@ -257,10 +257,6 @@ public class KeypadView extends LinearLayout {
         } catch (Exception e) {
             return Typeface.MONOSPACE;
         }
-    }
-
-    private int gap() {
-        return dp(8);
     }
 
     private int dp(float v) {

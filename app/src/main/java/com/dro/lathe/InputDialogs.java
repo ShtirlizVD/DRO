@@ -40,9 +40,11 @@ public final class InputDialogs {
         dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         dialog.getWindow().setSoftInputMode(
                 WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
-        dialog.show();
+        // Размер окна ставим ДО show(): окно сразу полноэкранное,
+        // без промежуточного прохода с компактным размером
         dialog.getWindow().setLayout(WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.MATCH_PARENT);
+        dialog.show();
         return dialog;
     }
 
