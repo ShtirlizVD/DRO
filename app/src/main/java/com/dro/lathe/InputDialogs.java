@@ -44,8 +44,34 @@ public final class InputDialogs {
         // без промежуточного прохода с компактным размером
         dialog.getWindow().setLayout(WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.MATCH_PARENT);
+        widenKeypad(a, dialog);
         dialog.show();
         return dialog;
+    }
+
+    /**
+     * Область клавиатуры шире на 1 см: её обычные 40% плюс 63dp
+     * (1 см = 160/2.54 ≈ 63dp на любом экране — dp не зависит от
+     * плотности). Ширина фиксированная, левая часть диалога добирает
+     * остаток; на узких экранах клавиатура не шире половины окна,
+     * чтобы не теснить форму. Считается один раз при создании окна —
+     * весов у вида больше нет, геометрия не пересчитывается.
+     */
+    private static void widenKeypad(Activity a, Dialog dialog) {
+        KeypadView keypad = dialog.findViewById(R.id.keypad);
+        if (keypad == null) return;
+        DisplayMetrics dm = a.getResources().getDisplayMetrics();
+        int contentW = dm.widthPixels - dp(a, 48f); // минус padding диалога по бокам
+        if (contentW <= 0) return;
+        // база — как было при весах: 40% строки минус отступ клавиатуры,
+        // сверху ровно +1 см (63dp)
+        int base = Math.round((contentW - dp(a, 24f)) * 0.4f);
+        int want = base + dp(a, 160f / 2.54f);
+        int w = Math.min(want, contentW / 2); // не теснить форму слева
+        LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) keypad.getLayoutParams();
+        lp.width = w;
+        lp.weight = 0f;
+        keypad.setLayoutParams(lp);
     }
 
     /** Масштаб содержимого относительно базового дизайна 800x420dp. */

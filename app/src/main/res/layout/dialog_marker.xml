@@ -163,7 +163,7 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- ПРАВАЯ ЧАСТЬ: экранная клавиатура (40% ширины) -->
+    <!-- ПРАВАЯ ЧАСТЬ: экранная клавиатура (ширина в коде: 40% + 1 см) -->
     <com.dro.lathe.KeypadView
         android:id="@+id/keypad"
         android:layout_width="0dp"
