@@ -32,6 +32,11 @@ public class ThreadDetailActivity extends AppCompatActivity {
     public static final String EXTRA_THREAD_NAME = "thread_name";
     public static final String EXTRA_THREAD_TYPE = "thread_type"; // 0 = external, 1 = internal
 
+    // Своя резьба: вместо имени из базы передаются числа - диаметр и шаг.
+    // Профиль считается по формулам метрической резьбы 60°
+    public static final String EXTRA_CUSTOM_DIAMETER = "custom_diameter";
+    public static final String EXTRA_CUSTOM_PITCH = "custom_pitch";
+
     private static final String PREFS_NAME = "thread_progress";
     private static final String KEY_PREFIX = "pass_";
 
@@ -86,7 +91,14 @@ public class ThreadDetailActivity extends AppCompatActivity {
         int typeIndex = getIntent().getIntExtra(EXTRA_THREAD_TYPE, 0);
         threadType = typeIndex == 1 ? ThreadDatabase.ThreadType.INTERNAL : ThreadDatabase.ThreadType.EXTERNAL;
 
-        threadInfo = ThreadDatabase.findThread(threadName);
+        if (getIntent().hasExtra(EXTRA_CUSTOM_DIAMETER)) {
+            // Своя резьба: имя не ищем в базе, строим из диаметра и шага
+            threadInfo = ThreadDatabase.createCustomThread(
+                    getIntent().getDoubleExtra(EXTRA_CUSTOM_DIAMETER, 0),
+                    getIntent().getDoubleExtra(EXTRA_CUSTOM_PITCH, 0));
+        } else {
+            threadInfo = ThreadDatabase.findThread(threadName);
+        }
         if (threadInfo == null) {
             finish();
             return;

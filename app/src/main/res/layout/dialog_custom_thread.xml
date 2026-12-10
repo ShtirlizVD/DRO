@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Своя резьба: полноэкранный диалог. Слева диаметр заготовки и шаг,
+     справа экранная клавиатура (печатает в поле в фокусе, системная
+     спрятана). Остальные параметры профиля считаются по формулам
+     метрической резьбы 60°. Масштаб текста - в коде. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:background="@drawable/dialog_background"
+    android:padding="24dp">
+
+    <!-- ЛЕВАЯ ЧАСТЬ: поля и кнопки (60% ширины) -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="0.6"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/dialog_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Своя резьба"
+            android:textColor="#DEEDC7"
+            android:textSize="28sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:paddingBottom="8dp" />
+
+        <!-- Поля делят свободную высоту поровну -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:layout_marginTop="4dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tv_label_diameter"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Диаметр заготовки, мм"
+                    android:textColor="@color/text_dim"
+                    android:textSize="18sp" />
+
+                <EditText
+                    android:id="@+id/et_thread_diameter"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:inputType="numberDecimal"
+                    android:importantForAutofill="no"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="42sp"
+                    android:fontFamily="monospace"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:hint="0.000"
+                    android:textColorHint="@color/text_dim"
+                    android:background="@drawable/input_field_background"
+                    android:padding="0dp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:layout_marginTop="10dp">
+
+                <TextView
+                    android:id="@+id/tv_label_pitch"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Шаг, мм"
+                    android:textColor="@color/text_dim"
+                    android:textSize="18sp" />
+
+                <EditText
+                    android:id="@+id/et_thread_pitch"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:inputType="numberDecimal"
+                    android:importantForAutofill="no"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="42sp"
+                    android:fontFamily="monospace"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:hint="0.000"
+                    android:textColorHint="@color/text_dim"
+                    android:background="@drawable/input_field_background"
+                    android:padding="0dp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Подсказка: какие параметры посчитаются сами -->
+        <TextView
+            android:id="@+id/tv_formula_hint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Профиль метрический 60°: глубина врезания 0.613xP, отверстие под внутреннюю O-P"
+            android:textColor="@color/text_dim"
+            android:textSize="13sp"
+            android:gravity="center"
+            android:layout_marginTop="8dp" />
+
+        <!-- Кнопки: Отмена - Открыть -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="20dp"
+            android:gravity="center">
+
+            <Button
+                android:id="@+id/btn_cancel"
+                android:layout_width="0dp"
+                android:layout_height="64dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="6dp"
+                android:text="Отмена"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:textColor="#FF808080"
+                android:background="@drawable/button_cancel" />
+
+            <Button
+                android:id="@+id/btn_ok"
+                android:layout_width="0dp"
+                android:layout_height="64dp"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:text="Открыть"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                android:textColor="#FFFFFFFF"
+                android:background="@drawable/button_ok" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- ПРАВАЯ ЧАСТЬ: экранная клавиатура (ширина в коде: 40% + 1 см) -->
+    <com.dro.lathe.KeypadView
+        android:id="@+id/keypad"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="0.4"
+        android:layout_marginStart="24dp" />
+
+</LinearLayout>

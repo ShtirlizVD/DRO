@@ -125,13 +125,33 @@
         android:gravity="center"
         android:padding="4dp" />
 
-    <Button
-        android:id="@+id/btn_close"
+    <!-- Нижний ряд: Своя резьба (жёлтая, главное действие) и Закрыть -->
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="50dp"
-        android:layout_marginTop="4dp"
-        android:text="Закрыть"
-        android:textColor="@color/text_bright"
-        android:background="@drawable/button_menu" />
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="4dp">
+
+        <Button
+            android:id="@+id/btn_custom_thread"
+            android:layout_width="0dp"
+            android:layout_height="50dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="4dp"
+            android:text="Своя резьба"
+            android:textSize="17sp"
+            android:textColor="@color/text_bright"
+            android:background="@drawable/button_yellow" />
+
+        <Button
+            android:id="@+id/btn_close"
+            android:layout_width="0dp"
+            android:layout_height="50dp"
+            android:layout_weight="1"
+            android:text="Закрыть"
+            android:textSize="17sp"
+            android:textColor="@color/text_bright"
+            android:background="@drawable/button_menu" />
+    </LinearLayout>
 
 </LinearLayout>

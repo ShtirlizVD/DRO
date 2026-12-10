@@ -2,6 +2,7 @@ package com.dro.lathe;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * База данных резьб с полными параметрами по ГОСТ и ISO
@@ -299,5 +300,38 @@ public class ThreadDatabase {
             if (t.name.equals(name)) return t;
         }
         return null;
+    }
+
+    /**
+     * Своя резьба: пользователь задаёт диаметр заготовки и шаг, остальное
+     * считается по формулам метрического профиля 60° (те же, что у таблицы
+     * M-резьб выше):
+     *   d3 = d - 1.226839*P  (внутренний диаметр болта)
+     *   D1 = d - 1.082532*P  (внутренний диаметр гайки)
+     *   d2 = d - 0.649519*P  (средний диаметр)
+     *   глубина = (d - d3)/2 = 0.6134*P - врезание до дна профиля,
+     *             как в колонке «Глубина» таблицы (M10x1.5 -> 0.920)
+     *   отверстие под внутреннюю = d - P
+     * Обозначение вида «M12x1.5» строится из введённых чисел — по нему
+     * сохраняется прогресс проходов, как у обычных резьб.
+     */
+    public static ThreadInfo createCustomThread(double diameter, double pitch) {
+        double minor = diameter - 1.226839 * pitch;
+        double minorInternal = diameter - 1.082532 * pitch;
+        double pitchDia = diameter - 0.649519 * pitch;
+        double depth = (diameter - minor) / 2; // 0.6134*P - как в таблице
+        double tapDrill = diameter - pitch;
+        String name = "M" + trimNum(diameter) + "x" + trimNum(pitch);
+        return new ThreadInfo(name, ThreadCategory.METRIC, diameter, pitch, 0,
+                diameter, minor, minorInternal, pitchDia, depth, tapDrill);
+    }
+
+    /** Число без лишних нулей: 12 -> «12», 1.5 -> «1.5», 1.75 -> «1.75». */
+    private static String trimNum(double v) {
+        if (v == Math.rint(v)) {
+            return String.format(Locale.US, "%.0f", v);
+        }
+        return String.format(Locale.US, "%.4f", v)
+                .replaceAll("0+$", "").replaceAll("\\.$", "");
     }
 }

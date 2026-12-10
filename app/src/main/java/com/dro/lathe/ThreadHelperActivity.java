@@ -1,8 +1,10 @@
 package com.dro.lathe;
 
+import android.app.Dialog;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,8 +12,10 @@ import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.RecyclerView;
@@ -58,6 +62,7 @@ public class ThreadHelperActivity extends AppCompatActivity {
         btnPipe = findViewById(R.id.tab_pipe);
 
         findViewById(R.id.btn_close).setOnClickListener(v -> finish());
+        findViewById(R.id.btn_custom_thread).setOnClickListener(v -> showCustomThreadDialog());
 
         // Все три страницы живут: прокрутка списков не сбрасывается
         // при возврате на соседнюю категорию
@@ -92,6 +97,75 @@ public class ThreadHelperActivity extends AppCompatActivity {
         Intent intent = new Intent(this, ThreadDetailActivity.class);
         intent.putExtra(ThreadDetailActivity.EXTRA_THREAD_NAME, thread.name);
         startActivity(intent);
+    }
+
+    // --- Своя резьба ---
+
+    /**
+     * Своя резьба: полноэкранное окно с экранной клавиатурой - как у
+     * всех числовых полей приложения. Слева два поля: диаметр заготовки
+     * и шаг; клавиатура печатает в то, что в фокусе. Остальные параметры
+     * профиля считаются по формулам метрической резьбы 60°.
+     */
+    private void showCustomThreadDialog() {
+        Dialog dialog = InputDialogs.fullscreen(this, R.layout.dialog_custom_thread);
+
+        TextView tvTitle = dialog.findViewById(R.id.dialog_title);
+        final EditText etDiameter = dialog.findViewById(R.id.et_thread_diameter);
+        final EditText etPitch = dialog.findViewById(R.id.et_thread_pitch);
+        Button btnOk = dialog.findViewById(R.id.btn_ok);
+        Button btnCancel = dialog.findViewById(R.id.btn_cancel);
+        KeypadView keypad = dialog.findViewById(R.id.keypad);
+
+        InputDialogs.blockSoftInput(etDiameter);
+        InputDialogs.blockSoftInput(etPitch);
+        InputDialogs.bindKeypadToFocus(keypad, etDiameter, etPitch);
+        keypad.attachTo(etDiameter);
+        keypad.setOnOkListener(btnOk::performClick);
+        etDiameter.requestFocus();
+
+        btnOk.setOnClickListener(v -> {
+            double d = parseField(etDiameter);
+            double p = parseField(etPitch);
+            if (d <= 0 || p <= 0) {
+                Toast.makeText(this, "Введите диаметр и шаг", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (p >= d) {
+                Toast.makeText(this, "Шаг должен быть меньше диаметра", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            dialog.dismiss();
+            Intent intent = new Intent(this, ThreadDetailActivity.class);
+            intent.putExtra(ThreadDetailActivity.EXTRA_CUSTOM_DIAMETER, d);
+            intent.putExtra(ThreadDetailActivity.EXTRA_CUSTOM_PITCH, p);
+            startActivity(intent);
+        });
+
+        btnCancel.setOnClickListener(v -> dialog.dismiss());
+
+        // Масштаб под фактический экран
+        float scale = InputDialogs.screenScale(this);
+        tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 28f * scale);
+        for (int id : new int[]{R.id.tv_label_diameter, R.id.tv_label_pitch}) {
+            TextView tv = dialog.findViewById(id);
+            if (tv != null) tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f * scale);
+        }
+        TextView tvHint = dialog.findViewById(R.id.tv_formula_hint);
+        if (tvHint != null) tvHint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f * scale);
+        etDiameter.setTextSize(TypedValue.COMPLEX_UNIT_SP, 42f * scale);
+        etPitch.setTextSize(TypedValue.COMPLEX_UNIT_SP, 42f * scale);
+        InputDialogs.scaleButton(this, btnCancel, 20f, 0f, 64f, scale);
+        InputDialogs.scaleButton(this, btnOk, 22f, 0f, 64f, scale);
+    }
+
+    /** Число из поля; пустое или кривое - 0. */
+    private double parseField(EditText et) {
+        try {
+            return Double.parseDouble(et.getText().toString().trim());
+        } catch (NumberFormatException e) {
+            return 0;
+        }
     }
 
     /**
