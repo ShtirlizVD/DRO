@@ -12,6 +12,7 @@ import android.view.ViewGroup;
 import android.widget.BaseAdapter;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.Toast;
@@ -101,6 +102,12 @@ public class BallActivity extends AppCompatActivity {
         // Последний расчёт восстанавливаем молча, прогресс - из сохранёнки
         tryStartFromSavedParams();
 
+        // Параметры вводятся через универсальное окно с экранной клавиатурой
+        setupParamInputs();
+        // Чертёж занимает ширину под свою пропорцию - без пустых полей,
+        // остальное отдаётся таблице и живым координатам
+        fitPreviewWidth();
+
         btnStart.setOnClickListener(v -> startCalculation());
         btnReset.setOnClickListener(v -> resetProgress());
         btnClose.setOnClickListener(v -> finish());
@@ -114,6 +121,64 @@ public class BallActivity extends AppCompatActivity {
             finishAnnounced = false;
             refreshUi();
         });
+    }
+
+    // --- параметры через экранную клавиатуру ---
+
+    /** Тап по полю параметра - универсальное окно ввода с клавиатурой. */
+    private void setupParamInputs() {
+        bindParamInput(etDiameter, "Ø шара, мм", false);
+        bindParamInput(etWidth, "Ширина резца, мм", false);
+        bindParamInput(etIterations, "Итераций на сторону", true);
+    }
+
+    private void bindParamInput(EditText et, String title, final boolean integer) {
+        et.setFocusable(false); // поле не правится на месте - только через диалог
+        et.setFocusableInTouchMode(false);
+        et.setOnClickListener(v -> {
+            double current = 0;
+            try {
+                current = Double.parseDouble(
+                        et.getText().toString().trim().replace(',', '.'));
+            } catch (NumberFormatException ignored) {}
+            String currentText = integer
+                    ? String.valueOf((int) Math.round(current))
+                    : String.format(Locale.US, "%.1f", current);
+            InputDialogs.showValue(BallActivity.this, title, currentText, value -> {
+                if (integer) {
+                    et.setText(String.valueOf((int) Math.round(value)));
+                } else {
+                    et.setText(String.format(Locale.US, "%.1f", value));
+                }
+            });
+        });
+    }
+
+    /**
+     * Чертёж показывает четверть шара с пропорцией ≈ 0.76 ширины к
+     * высоте. Ширину вида подгоняем под неё после первого лэйаута:
+     * рисунок заполняет окно без пустых полей, а таблица и живые
+     * координаты получают всё остальное. На узких экранах чертёж
+     * не шире 42% строки.
+     */
+    private void fitPreviewWidth() {
+        ballView.post(() -> {
+            int h = ballView.getHeight();
+            int rowW = ((ViewGroup) ballView.getParent()).getWidth();
+            if (h <= 0 || rowW <= 0) return;
+            int want = Math.round(h * 0.76f);
+            int cap = Math.round(rowW * 0.42f);
+            int w = Math.max(Math.round(dp(150f)), Math.min(want, cap));
+            LinearLayout.LayoutParams lp =
+                    (LinearLayout.LayoutParams) ballView.getLayoutParams();
+            lp.width = w;
+            lp.weight = 0f;
+            ballView.setLayoutParams(lp);
+        });
+    }
+
+    private int dp(float v) {
+        return Math.round(v * getResources().getDisplayMetrics().density);
     }
 
     // --- расчёт и прогресс ---
@@ -251,8 +316,8 @@ public class BallActivity extends AppCompatActivity {
         } else {
             liveD = active.getD();
             liveZ = active.getZ();
-            tvLiveD.setText(String.format(Locale.US, "%.3f", liveD));
-            tvLiveZ.setText(String.format(Locale.US, "%.3f", liveZ));
+            tvLiveD.setText(String.format(Locale.US, "%.2f", liveD));
+            tvLiveZ.setText(String.format(Locale.US, "%.2f", liveZ));
         }
 
         if (model == null || adapter == null) {
@@ -421,15 +486,15 @@ public class BallActivity extends AppCompatActivity {
             StrokeTextView tvDd = convertView.findViewById(R.id.tv_ball_dd);
 
             tvNum.setText(String.valueOf(sideNumbers[g.index - 1]));
-            tvZ.setText(String.format(Locale.US, "%+.3f", g.zCenter));
-            tvD.setText(String.format(Locale.US, "%.3f", g.targetD));
+            tvZ.setText(String.format(Locale.US, "%+.2f", g.zCenter));
+            tvD.setText(String.format(Locale.US, "%.2f", g.targetD));
 
             // Остатки считаются только для текущей канавки - её и уводим в ноль
             boolean isCurrent = g.index - 1 == current;
             tvDz.setText(isCurrent && !Double.isNaN(liveZ)
-                    ? String.format(Locale.US, "%+.3f", g.zCenter - liveZ) : "");
+                    ? String.format(Locale.US, "%+.2f", g.zCenter - liveZ) : "");
             tvDd.setText(isCurrent && !Double.isNaN(liveD)
-                    ? String.format(Locale.US, "%+.3f", g.targetD - liveD) : "");
+                    ? String.format(Locale.US, "%+.2f", g.targetD - liveD) : "");
 
             // Контур цифр: тонкий тёмный, на жёлтой строке - чёрный
             int strokeColor = isCurrent ? 0xFF000000 : 0xFF303030;

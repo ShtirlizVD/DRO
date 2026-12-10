@@ -1,7 +1,6 @@
 package com.dro.lathe;
 
 import android.Manifest;
-import android.app.AlertDialog;
 import android.app.Dialog;
 import android.bluetooth.BluetoothDevice;
 import android.content.Context;
@@ -651,34 +650,64 @@ public class MainActivity extends AppCompatActivity implements BluetoothService.
     }
 
     private void editToolOffset(int index) {
-        View view = LayoutInflater.from(this).inflate(R.layout.dialog_tool_offset, null);
-        EditText etX = view.findViewById(R.id.et_offset_x);
-        EditText etD = view.findViewById(R.id.et_offset_d);
-        EditText etZ = view.findViewById(R.id.et_offset_z);
-        EditText etL = view.findViewById(R.id.et_offset_l);
+        // Полноэкранное окно с экранной клавиатурой: она печатает в то
+        // из четырёх полей, которое в фокусе, системная спрятана
+        Dialog dialog = InputDialogs.fullscreen(this, R.layout.dialog_tool_offset);
 
+        TextView tvTitle = dialog.findViewById(R.id.dialog_title);
+        final EditText etX = dialog.findViewById(R.id.et_offset_x);
+        final EditText etD = dialog.findViewById(R.id.et_offset_d);
+        final EditText etZ = dialog.findViewById(R.id.et_offset_z);
+        final EditText etL = dialog.findViewById(R.id.et_offset_l);
+        Button btnOk = dialog.findViewById(R.id.btn_ok);
+        Button btnCancel = dialog.findViewById(R.id.btn_cancel);
+        KeypadView keypad = dialog.findViewById(R.id.keypad);
+
+        tvTitle.setText("Смещения инструмента " + (index + 1));
         etX.setText(String.format(Locale.US, "%.3f", tools[index].getOffsetX()));
         etD.setText(String.format(Locale.US, "%.3f", tools[index].getOffsetD()));
         etZ.setText(String.format(Locale.US, "%.3f", tools[index].getOffsetZ()));
         etL.setText(String.format(Locale.US, "%.3f", tools[index].getOffsetL()));
 
-        new AlertDialog.Builder(this)
-                .setTitle("Смещения инструмента " + (index + 1))
-                .setView(view)
-                .setPositiveButton("OK", (dialog, which) -> {
-                    try {
-                        tools[index].setOffsetX(Double.parseDouble(etX.getText().toString()));
-                        tools[index].setOffsetD(Double.parseDouble(etD.getText().toString()));
-                        tools[index].setOffsetZ(Double.parseDouble(etZ.getText().toString()));
-                        tools[index].setOffsetL(Double.parseDouble(etL.getText().toString()));
-                        saveToolOffset(index);
-                        if (currentTool == index) {
-                            selectTool(index);
-                        }
-                    } catch (NumberFormatException ignored) {}
-                })
-                .setNegativeButton("Отмена", null)
-                .show();
+        EditText[] fields = {etX, etD, etZ, etL};
+        for (EditText et : fields) {
+            InputDialogs.blockSoftInput(et);
+        }
+        InputDialogs.bindKeypadToFocus(keypad, fields);
+        keypad.attachTo(etX);
+        keypad.setOnOkListener(btnOk::performClick);
+        etX.requestFocus();
+        etX.setSelection(etX.getText().length());
+
+        btnOk.setOnClickListener(v -> {
+            try {
+                tools[index].setOffsetX(Double.parseDouble(etX.getText().toString()));
+                tools[index].setOffsetD(Double.parseDouble(etD.getText().toString()));
+                tools[index].setOffsetZ(Double.parseDouble(etZ.getText().toString()));
+                tools[index].setOffsetL(Double.parseDouble(etL.getText().toString()));
+                saveToolOffset(index);
+                if (currentTool == index) {
+                    selectTool(index);
+                }
+            } catch (NumberFormatException ignored) {}
+            dialog.dismiss();
+        });
+
+        btnCancel.setOnClickListener(v -> dialog.dismiss());
+
+        // Масштаб под фактический экран
+        float scale = InputDialogs.screenScale(this);
+        tvTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 28f * scale);
+        for (EditText et : fields) {
+            et.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 42f * scale);
+        }
+        for (int id : new int[]{R.id.tv_axis_label_x, R.id.tv_axis_label_d,
+                R.id.tv_axis_label_z, R.id.tv_axis_label_l}) {
+            TextView tv = dialog.findViewById(id);
+            if (tv != null) tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 22f * scale);
+        }
+        InputDialogs.scaleButton(this, btnCancel, 20f, 0f, 64f, scale);
+        InputDialogs.scaleButton(this, btnOk, 22f, 0f, 64f, scale);
     }
 
     private void saveToolOffset(int index) {
@@ -737,90 +766,10 @@ public class MainActivity extends AppCompatActivity implements BluetoothService.
         }
     }
 
-    // Диалог ввода с кнопкой 0
+    // Диалог ввода с кнопкой 0: универсальное окно с экранной клавиатурой
     private void showInputDialog(String title, double currentValue, InputCallback callback) {
-        Dialog dialog = new Dialog(this, android.R.style.Theme_Translucent_NoTitleBar);
-        dialog.setContentView(R.layout.dialog_input_value);
-
-        // Прозрачный фон окна - убирает голубую полосу!
-        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-
-        TextView tvTitle = dialog.findViewById(R.id.dialog_title);
-        TextView tvCurrentValue = dialog.findViewById(R.id.tv_current_value);
-        EditText etValue = dialog.findViewById(R.id.et_value);
-        Button btnOk = dialog.findViewById(R.id.btn_ok);
-        Button btnCancel = dialog.findViewById(R.id.btn_cancel);
-        Button btnZero = dialog.findViewById(R.id.btn_preset_0);
-        LinearLayout buttonsRow = dialog.findViewById(R.id.buttons_row);
-        KeypadView keypad = dialog.findViewById(R.id.keypad);
-
-        tvTitle.setText(title);
-        tvCurrentValue.setText("Было: " + String.format(Locale.US, "%.3f", currentValue));
-        etValue.setText("");
-        etValue.setHint("0.000");
-
-        // Системная клавиатура не нужна: ввод со своей клавиатуры справа
-        if (Build.VERSION.SDK_INT >= 21) {
-            etValue.setShowSoftInputOnFocus(false);
-        }
-        keypad.attachTo(etValue);
-        keypad.setOnOkListener(btnOk::performClick);
-
-        // Кнопка 0 - обнуляет поле
-        btnZero.setOnClickListener(v -> {
-            etValue.setText("0");
-            etValue.selectAll();
-        });
-
-        btnOk.setOnClickListener(v -> {
-            String text = etValue.getText().toString().trim();
-            if (!text.isEmpty()) {
-                try {
-                    double value = Double.parseDouble(text);
-                    callback.onValue(value);
-                } catch (NumberFormatException ignored) {}
-            }
-            dialog.dismiss();
-        });
-
-        btnCancel.setOnClickListener(v -> dialog.dismiss());
-
-        // На весь экран: слева поле ввода и кнопки (60%), справа клавиатура (40%)
-        dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
-        dialog.show();
-        dialog.getWindow().setLayout(WindowManager.LayoutParams.MATCH_PARENT,
-                WindowManager.LayoutParams.MATCH_PARENT);
-
-        // Масштабируем содержимое под фактический размер экрана
-        // (базовый дизайн 800x420dp — как было на средних планшетах)
-        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
-        float scale = Math.min(
-                (dm.widthPixels - dp(48f)) / (float) dp(800f),
-                (dm.heightPixels - dp(48f)) / (float) dp(420f));
-        tvTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 28f * scale);
-        tvCurrentValue.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 18f * scale);
-        etValue.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 82f * scale);
-        scaleButton(btnCancel, 20f, 0f, 64f, scale);
-        scaleButton(btnZero, 18f, 100f, 64f, scale);
-        scaleButton(btnOk, 22f, 0f, 64f, scale);
-        LinearLayout.LayoutParams rowLp = (LinearLayout.LayoutParams) buttonsRow.getLayoutParams();
-        rowLp.topMargin = dp(20f * scale);
-        buttonsRow.setLayoutParams(rowLp);
-
-        etValue.requestFocus();
-    }
-
-    /** Кнопка в диалоге: текст и высота растут вместе с экраном. */
-    private void scaleButton(Button b, float textSp, float widthDp, float heightDp, float scale) {
-        b.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, textSp * scale);
-        LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) b.getLayoutParams();
-        if (widthDp > 0) lp.width = dp(widthDp * scale);
-        lp.height = dp(heightDp * scale);
-        b.setLayoutParams(lp);
-    }
-
-    private int dp(float v) {
-        return Math.round(v * getResources().getDisplayMetrics().density);
+        InputDialogs.showValue(this, title,
+                String.format(Locale.US, "%.3f", currentValue), callback::onValue);
     }
 
     private interface InputCallback {

@@ -38,8 +38,9 @@ public class KeypadView extends LinearLayout {
         void onOk();
     }
 
-    private static final float TEXT_RATIO = 0.45f;  // высота цифры от высоты кнопки
-    private static final float OK_RATIO = 0.32f;    // «OK» чуть мельче
+    private static final float TEXT_RATIO_H = 0.46f; // высота цифры от высоты ряда
+    private static final float TEXT_RATIO_W = 0.75f; // ширина цифры от ширины клавиши
+    private static final float OK_RATIO = 0.62f;    // «OK» чуть мельче цифр
 
     private final List<LinearLayout> rows = new ArrayList<>();
     private final List<Button> keys = new ArrayList<>();
@@ -163,16 +164,19 @@ public class KeypadView extends LinearLayout {
 
     /**
      * Подгонка под фактический размер: строки делят высоту поровну,
-     * цифры и отступы растут вместе с кнопками. Вызывается автоматически
-     * при первом лэйауте и при смене размеров.
+     * швы между клавишами тонкие — клавиши занимают всю область
+     * клавиатуры, а не «островки» с полями. Размер цифр — от высоты
+     * ряда и ширины клавиши: крупно, но не вылезает. Вызывается
+     * автоматически при первом лэйауте и при смене размеров.
      */
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
         if (h <= 0 || rows.isEmpty()) return;
 
-        int gapPx = Math.max(gap(), h / 32);
-        int marginPx = Math.max(dp(4), h / 90);
+        // Тонкие швы: не разрастаются с высотой, кнопки крупнее
+        int gapPx = Math.max(dp(4), Math.min(dp(8), h / 48));
+        int marginPx = dp(2);
         int rowH = (h - getPaddingTop() - getPaddingBottom() - (rows.size() - 1) * gapPx) / rows.size();
         if (rowH <= 0) return;
 
@@ -183,14 +187,23 @@ public class KeypadView extends LinearLayout {
             rows.get(i).setLayoutParams(rowLp);
         }
 
-        // размер цифр — от фактической высоты кнопки
-        float sp = rowH / getResources().getDisplayMetrics().scaledDensity;
+        // Обычная клавиша — четверть ширины минус швы; «0» — вдвое шире
+        float keyW = Math.max(1f, (w - 8f * marginPx) / 4f);
+        float digitPx = Math.min(rowH * TEXT_RATIO_H, keyW * TEXT_RATIO_W);
+        float okPx = digitPx * OK_RATIO;
+        float floorPx = px(14f); // на крошечных площадках — хотя бы читаемо
         for (Button b : keys) {
             LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) b.getLayoutParams();
             lp.setMargins(marginPx, 0, marginPx, 0);
             b.setLayoutParams(lp);
-            b.setTextSize("OK".equals(b.getText().toString()) ? sp * OK_RATIO : sp * TEXT_RATIO);
+            b.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
+                    Math.max(floorPx, "OK".equals(b.getText().toString()) ? okPx : digitPx));
         }
+    }
+
+    /** sp -> px. */
+    private float px(float spValue) {
+        return spValue * getResources().getDisplayMetrics().scaledDensity;
     }
 
     /** Нажатие клавиши: правка текста в прикреплённом поле. */

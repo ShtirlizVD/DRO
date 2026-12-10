@@ -104,28 +104,27 @@ public class MarkerListActivity extends AppCompatActivity {
     }
 
     private void showAddDialog() {
-        Dialog dialog = new Dialog(this, android.R.style.Theme_Translucent_NoTitleBar);
-        dialog.setContentView(R.layout.dialog_marker);
-        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-        
-        android.view.WindowManager.LayoutParams lp = dialog.getWindow().getAttributes();
-        lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
-        lp.y = 50; // Отступ сверху в пикселях
-        dialog.getWindow().setAttributes(lp);
-        
-        dialog.show();
+        // Полноэкранное окно: слева форма, справа экранная клавиатура.
+        // Позиция набирается с неё, название - обычной (текстовое поле).
+        Dialog dialog = InputDialogs.fullscreen(this, R.layout.dialog_marker);
 
-        // Get views
         EditText etName = dialog.findViewById(R.id.et_marker_name);
         EditText etPosition = dialog.findViewById(R.id.et_marker_position);
         Button btnCurrent = dialog.findViewById(R.id.btn_current_pos);
         Button btnAdd = dialog.findViewById(R.id.btn_add);
         Button btnCancel = dialog.findViewById(R.id.btn_cancel);
         RadioButton rbX = dialog.findViewById(R.id.rb_axis_x);
+        KeypadView keypad = dialog.findViewById(R.id.keypad);
 
         // Get current ABSOLUTE coordinates
         double currentAbsX = prefs.getFloat("current_abs_x", 0);
         double currentAbsZ = prefs.getFloat("current_abs_z", 0);
+
+        InputDialogs.blockSoftInput(etPosition);
+        InputDialogs.bindKeypadToFocus(keypad, etPosition);
+        keypad.attachTo(etPosition);
+        keypad.setOnOkListener(btnAdd::performClick);
+        etPosition.requestFocus();
 
         btnCurrent.setOnClickListener(v -> {
             if (rbX.isChecked()) {
@@ -155,6 +154,20 @@ public class MarkerListActivity extends AppCompatActivity {
         });
 
         btnCancel.setOnClickListener(v -> dialog.dismiss());
+
+        // Масштаб содержимого под фактический экран
+        float scale = InputDialogs.screenScale(this);
+        for (int id : new int[]{R.id.tv_marker_label_axis, R.id.tv_marker_label_name,
+                R.id.tv_marker_label_position}) {
+            TextView tv = dialog.findViewById(id);
+            if (tv != null) {
+                tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 18f * scale);
+            }
+        }
+        etName.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 26f * scale);
+        etPosition.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 42f * scale);
+        InputDialogs.scaleButton(this, btnCancel, 20f, 0f, 64f, scale);
+        InputDialogs.scaleButton(this, btnAdd, 22f, 0f, 64f, scale);
     }
 
     private class MarkerAdapter extends ArrayAdapter<Marker> {

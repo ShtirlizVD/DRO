@@ -1,139 +1,224 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Смещения инструмента: полноэкранный диалог. Слева четыре поля
+     X/D/Z/L, справа экранная клавиатура (печатает в поле в фокусе,
+     системная клавиатура спрятана). Масштаб текста - в коде. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:background="@color/bg_darker"
-    android:padding="16dp">
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:background="@drawable/dialog_background"
+    android:padding="24dp">
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Смещения координат"
-        android:textColor="@color/text_dim"
-        android:textSize="12sp"
-        android:gravity="center" />
-
+    <!-- ЛЕВАЯ ЧАСТЬ: поля смещений и кнопки (60% ширины) -->
     <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_marginTop="8dp">
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="0.6"
+        android:orientation="vertical">
 
-        <LinearLayout
-            android:layout_width="0dp"
+        <TextView
+            android:id="@+id/dialog_title"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:text="Смещения инструмента"
+            android:textColor="#DEEDC7"
+            android:textSize="28sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:paddingBottom="8dp" />
+
+        <!-- Поля делят свободную высоту поровну, крупно и разреженно -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
             android:layout_weight="1"
             android:orientation="vertical"
-            android:layout_marginEnd="4dp">
+            android:layout_marginTop="4dp">
 
-            <TextView
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="X"
-                android:textColor="@color/coord_x"
-                android:textSize="14sp"
-                android:gravity="center" />
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
 
-            <EditText
-                android:id="@+id/et_offset_x"
+                <TextView
+                    android:id="@+id/tv_axis_label_x"
+                    android:layout_width="52dp"
+                    android:layout_height="wrap_content"
+                    android:text="X"
+                    android:textColor="@color/coord_x"
+                    android:textSize="22sp"
+                    android:textStyle="bold"
+                    android:gravity="center" />
+
+                <EditText
+                    android:id="@+id/et_offset_x"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:inputType="numberSigned|numberDecimal"
+                    android:importantForAutofill="no"
+                    android:text="0.000"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="42sp"
+                    android:fontFamily="monospace"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:background="@drawable/input_field_background"
+                    android:padding="0dp" />
+            </LinearLayout>
+
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="numberSigned|numberDecimal"
-                android:text="0.000"
-                android:textColor="@color/text_bright"
-                android:gravity="center"
-                android:background="@color/button_bg"
-                android:padding="8dp" />
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginTop="10dp">
+
+                <TextView
+                    android:id="@+id/tv_axis_label_d"
+                    android:layout_width="52dp"
+                    android:layout_height="wrap_content"
+                    android:text="D"
+                    android:textColor="@color/coord_d"
+                    android:textSize="22sp"
+                    android:textStyle="bold"
+                    android:gravity="center" />
+
+                <EditText
+                    android:id="@+id/et_offset_d"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:inputType="numberSigned|numberDecimal"
+                    android:importantForAutofill="no"
+                    android:text="0.000"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="42sp"
+                    android:fontFamily="monospace"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:background="@drawable/input_field_background"
+                    android:padding="0dp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginTop="10dp">
+
+                <TextView
+                    android:id="@+id/tv_axis_label_z"
+                    android:layout_width="52dp"
+                    android:layout_height="wrap_content"
+                    android:text="Z"
+                    android:textColor="@color/coord_z"
+                    android:textSize="22sp"
+                    android:textStyle="bold"
+                    android:gravity="center" />
+
+                <EditText
+                    android:id="@+id/et_offset_z"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:inputType="numberSigned|numberDecimal"
+                    android:importantForAutofill="no"
+                    android:text="0.000"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="42sp"
+                    android:fontFamily="monospace"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:background="@drawable/input_field_background"
+                    android:padding="0dp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginTop="10dp">
+
+                <TextView
+                    android:id="@+id/tv_axis_label_l"
+                    android:layout_width="52dp"
+                    android:layout_height="wrap_content"
+                    android:text="L"
+                    android:textColor="@color/coord_l"
+                    android:textSize="22sp"
+                    android:textStyle="bold"
+                    android:gravity="center" />
+
+                <EditText
+                    android:id="@+id/et_offset_l"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:inputType="numberSigned|numberDecimal"
+                    android:importantForAutofill="no"
+                    android:text="0.000"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="42sp"
+                    android:fontFamily="monospace"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:background="@drawable/input_field_background"
+                    android:padding="0dp" />
+            </LinearLayout>
         </LinearLayout>
 
+        <!-- Кнопки: Отмена - OK -->
         <LinearLayout
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:layout_marginStart="4dp">
+            android:orientation="horizontal"
+            android:layout_marginTop="20dp"
+            android:gravity="center">
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="D"
-                android:textColor="@color/coord_d"
-                android:textSize="14sp"
-                android:gravity="center" />
+            <Button
+                android:id="@+id/btn_cancel"
+                android:layout_width="0dp"
+                android:layout_height="64dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="6dp"
+                android:text="Отмена"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:textColor="#FF808080"
+                android:background="@drawable/button_cancel" />
 
-            <EditText
-                android:id="@+id/et_offset_d"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="numberSigned|numberDecimal"
-                android:text="0.000"
-                android:textColor="@color/text_bright"
-                android:gravity="center"
-                android:background="@color/button_bg"
-                android:padding="8dp" />
+            <Button
+                android:id="@+id/btn_ok"
+                android:layout_width="0dp"
+                android:layout_height="64dp"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:text="OK"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                android:textColor="#FFFFFFFF"
+                android:background="@drawable/button_ok" />
         </LinearLayout>
     </LinearLayout>
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_marginTop="8dp">
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:layout_marginEnd="4dp">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Z"
-                android:textColor="@color/coord_z"
-                android:textSize="14sp"
-                android:gravity="center" />
-
-            <EditText
-                android:id="@+id/et_offset_z"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="numberSigned|numberDecimal"
-                android:text="0.000"
-                android:textColor="@color/text_bright"
-                android:gravity="center"
-                android:background="@color/button_bg"
-                android:padding="8dp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:layout_marginStart="4dp">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="L"
-                android:textColor="@color/coord_l"
-                android:textSize="14sp"
-                android:gravity="center" />
-
-            <EditText
-                android:id="@+id/et_offset_l"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="numberSigned|numberDecimal"
-                android:text="0.000"
-                android:textColor="@color/text_bright"
-                android:gravity="center"
-                android:background="@color/button_bg"
-                android:padding="8dp" />
-        </LinearLayout>
-    </LinearLayout>
+    <!-- ПРАВАЯ ЧАСТЬ: экранная клавиатура (40% ширины) -->
+    <com.dro.lathe.KeypadView
+        android:id="@+id/keypad"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="0.4"
+        android:layout_marginStart="24dp" />
 
 </LinearLayout>

@@ -1,124 +1,174 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Новая засечка: полноэкранный диалог. Слева ось/название/позиция и
+     кнопки, справа экранная клавиатура - печатает в позицию (название
+     набирается обычной клавиатурой, оно текстовое). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="vertical"
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
     android:background="@drawable/dialog_background"
-    android:padding="20dp">
+    android:padding="24dp">
 
-    <!-- Axis Selection -->
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Ось"
-        android:textColor="@color/text_dim"
-        android:textSize="14sp" />
-
-    <RadioGroup
-        android:id="@+id/rg_axis"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_marginTop="4dp">
-
-        <RadioButton
-            android:id="@+id/rb_axis_x"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/coord_x"
-            android:textColor="@color/coord_x"
-            android:buttonTint="@color/coord_x" />
-
-        <RadioButton
-            android:id="@+id/rb_axis_z"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/coord_z"
-            android:textColor="@color/coord_z"
-            android:buttonTint="@color/coord_z"
-            android:layout_marginStart="32dp" />
-    </RadioGroup>
-
-    <!-- Name -->
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/marker_name"
-        android:textColor="@color/text_dim"
-        android:layout_marginTop="16dp"
-        android:textSize="14sp" />
-
-    <EditText
-        android:id="@+id/et_marker_name"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:inputType="text"
-        android:textColor="@color/text_bright"
-        android:textSize="16sp"
-        android:layout_marginTop="4dp" />
-
-    <!-- Position -->
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/marker_position"
-        android:textColor="@color/text_dim"
-        android:layout_marginTop="16dp"
-        android:textSize="14sp" />
-
+    <!-- ЛЕВАЯ ЧАСТЬ: форма (60% ширины) -->
     <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_marginTop="4dp">
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="0.6"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Новая засечка"
+            android:textColor="#DEEDC7"
+            android:textSize="28sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:paddingBottom="8dp" />
+
+        <TextView
+            android:id="@+id/tv_marker_label_axis"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Ось"
+            android:textColor="@color/text_dim"
+            android:textSize="18sp"
+            android:layout_marginTop="12dp" />
+
+        <RadioGroup
+            android:id="@+id/rg_axis"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="4dp">
+
+            <RadioButton
+                android:id="@+id/rb_axis_x"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/coord_x"
+                android:textColor="@color/coord_x"
+                android:textSize="24sp"
+                android:buttonTint="@color/coord_x" />
+
+            <RadioButton
+                android:id="@+id/rb_axis_z"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/coord_z"
+                android:textColor="@color/coord_z"
+                android:textSize="24sp"
+                android:buttonTint="@color/coord_z"
+                android:layout_marginStart="32dp" />
+        </RadioGroup>
+
+        <TextView
+            android:id="@+id/tv_marker_label_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/marker_name"
+            android:textColor="@color/text_dim"
+            android:layout_marginTop="16dp"
+            android:textSize="18sp" />
 
         <EditText
-            android:id="@+id/et_marker_position"
-            android:layout_width="0dp"
+            android:id="@+id/et_marker_name"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:inputType="numberSigned|numberDecimal"
+            android:inputType="text"
             android:textColor="@color/text_bright"
-            android:textSize="16sp"
-            android:hint="0.000"
-            android:textColorHint="@color/text_dim" />
+            android:textSize="26sp"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/input_field_background"
+            android:padding="6dp"
+            android:maxLines="1" />
 
-        <Button
-            android:id="@+id/btn_current_pos"
-            android:layout_width="wrap_content"
+        <TextView
+            android:id="@+id/tv_marker_label_position"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Текущая"
-            android:textColor="@color/text_bright"
-            android:background="@drawable/button_menu"
-            android:layout_marginStart="8dp" />
+            android:text="@string/marker_position"
+            android:textColor="@color/text_dim"
+            android:layout_marginTop="16dp"
+            android:textSize="18sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginTop="4dp">
+
+            <EditText
+                android:id="@+id/et_marker_position"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:inputType="numberSigned|numberDecimal"
+                android:importantForAutofill="no"
+                android:textColor="#FFFFFFFF"
+                android:textSize="42sp"
+                android:fontFamily="monospace"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:hint="0.000"
+                android:textColorHint="@color/text_dim"
+                android:background="@drawable/input_field_background"
+                android:padding="0dp" />
+
+            <Button
+                android:id="@+id/btn_current_pos"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_marginStart="8dp"
+                android:text="Текущая"
+                android:textColor="@color/text_bright"
+                android:textSize="18sp"
+                android:background="@drawable/button_menu" />
+        </LinearLayout>
+
+        <!-- Кнопки: Отмена - Добавить -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="20dp"
+            android:gravity="center">
+
+            <Button
+                android:id="@+id/btn_cancel"
+                android:layout_width="0dp"
+                android:layout_height="64dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="6dp"
+                android:text="Отмена"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:textColor="#FF808080"
+                android:background="@drawable/button_cancel" />
+
+            <Button
+                android:id="@+id/btn_add"
+                android:layout_width="0dp"
+                android:layout_height="64dp"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:text="Добавить"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                android:textColor="#FFFFFFFF"
+                android:background="@drawable/button_ok" />
+        </LinearLayout>
     </LinearLayout>
 
-    <!-- Buttons -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_marginTop="20dp">
-
-        <Button
-            android:id="@+id/btn_cancel"
-            android:layout_width="0dp"
-            android:layout_height="48dp"
-            android:layout_weight="1"
-            android:text="Отмена"
-            android:textColor="@color/text_bright"
-            android:background="@drawable/button_menu"
-            android:layout_marginEnd="8dp" />
-
-        <Button
-            android:id="@+id/btn_add"
-            android:layout_width="0dp"
-            android:layout_height="48dp"
-            android:layout_weight="1"
-            android:text="Добавить"
-            android:textColor="@color/text_bright"
-            android:background="@drawable/button_ok" />
-
-    </LinearLayout>
+    <!-- ПРАВАЯ ЧАСТЬ: экранная клавиатура (40% ширины) -->
+    <com.dro.lathe.KeypadView
+        android:id="@+id/keypad"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="0.4"
+        android:layout_marginStart="24dp" />
 
 </LinearLayout>

@@ -137,6 +137,7 @@
         android:layout_marginBottom="4dp" />
 
     <LinearLayout
+        android:id="@+id/ball_main_row"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -174,7 +175,7 @@
                         android:id="@+id/tv_live_d"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="0.000"
+                        android:text="0.00"
                         android:textColor="@color/coord_d"
                         android:textSize="38sp"
                         android:textStyle="bold"
@@ -199,7 +200,7 @@
                         android:id="@+id/tv_live_z"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="0.000"
+                        android:text="0.00"
                         android:textColor="@color/coord_z"
                         android:textSize="38sp"
                         android:textStyle="bold"
@@ -310,7 +311,8 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Справа: живой чертёж шара -->
+        <!-- Справа: живой чертёж шара. Ширина подгоняется под пропорцию
+             четверти в BallActivity.fitPreviewWidth() - без пустых полей -->
         <com.dro.lathe.BallView
             android:id="@+id/ball_view"
             android:layout_width="0dp"
